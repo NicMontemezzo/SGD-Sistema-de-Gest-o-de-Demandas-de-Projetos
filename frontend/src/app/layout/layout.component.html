@@ -6,11 +6,29 @@
 
     <ul class="navbar-nav me-auto">
       <li class="nav-item">
-        <a class="nav-link" routerLink="/demandas" routerLinkActive="active">Demandas</a>
+        <a class="nav-link" routerLink="/demandas" routerLinkActive="active">{{ ehEmpresa ? 'Minhas demandas' : 'Demandas' }}</a>
       </li>
       @if (ehAdmin) {
         <li class="nav-item">
           <a class="nav-link" routerLink="/solicitacoes" routerLinkActive="active">Solicitações</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/empresas" routerLinkActive="active">
+            Empresas
+            @if (empresasPendentes > 0) {
+              <span class="badge rounded-pill badge-danger ms-1" [attr.aria-label]="empresasPendentes + ' cadastro(s) aguardando análise'">{{ empresasPendentes }}</span>
+            }
+          </a>
+        </li>
+      }
+      @if (ehEmpresa) {
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/pedidos" routerLinkActive="active">
+            Pedidos dos grupos
+            @if (pedidosAguardando > 0) {
+              <span class="badge rounded-pill badge-danger ms-1" [attr.aria-label]="pedidosAguardando + ' pedido(s) aguardando resposta'">{{ pedidosAguardando }}</span>
+            }
+          </a>
         </li>
       }
     </ul>
@@ -47,7 +65,8 @@
     }
 
     @if (nome) {
-      <span class="navbar-text text-white me-3">
+      <!-- no celular só o botão Sair: o nome ocupa espaço demais -->
+      <span class="navbar-text text-white me-3 d-none d-md-inline">
         <i class="fas fa-user-circle me-1" aria-hidden="true"></i>{{ nome }}
         <span class="badge badge-light ms-1">{{ perfil }}</span>
       </span>

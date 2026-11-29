@@ -37,6 +37,11 @@ export class GrupoService {
     return this.http.get<Grupo[]>(this.api, { params, context: this.contexto(silencioso) });
   }
 
+  /** Pedidos pelas demandas da empresa logada (só os já aprovados pela coordenação). */
+  listarDaEmpresa(silencioso = false): Observable<Grupo[]> {
+    return this.http.get<Grupo[]>(`${this.api}/empresa`, { context: this.contexto(silencioso) });
+  }
+
   aprovar(id: number, prazoMinutos: number): Observable<Grupo> {
     return this.http.patch<Grupo>(`${this.api}/${id}/aprovar`, { prazoMinutos });
   }

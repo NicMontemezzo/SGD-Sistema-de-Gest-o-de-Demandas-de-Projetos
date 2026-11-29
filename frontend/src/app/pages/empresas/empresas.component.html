@@ -1,0 +1,84 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Empresas</h4>
+  <button type="button" class="btn btn-outline-primary btn-sm" (click)="carregar()">
+    <i class="fas fa-sync-alt me-1" aria-hidden="true"></i>Atualizar
+  </button>
+</div>
+
+<ul class="nav nav-tabs mb-3 flex-nowrap overflow-auto" role="tablist">
+  @for (a of abas; track a.valor) {
+    <li class="nav-item" role="presentation">
+      <button type="button" class="nav-link text-nowrap" role="tab" [class.active]="aba === a.valor"
+              [attr.aria-selected]="aba === a.valor" (click)="aba = a.valor">
+        {{ a.rotulo }}
+        <span class="badge ms-1" [class]="a.valor === 'PENDENTE' && contar(a.valor) > 0 ? 'badge-warning' : 'badge-light'">
+          {{ contar(a.valor) }}
+        </span>
+      </button>
+    </li>
+  }
+</ul>
+
+@if (carregando) {
+  <p class="text-muted">Carregando...</p>
+} @else {
+  @for (e of visiveis; track e.id) {
+    <div class="card shadow-sm mb-3 border-start border-4"
+         [class.border-warning]="e.status === 'PENDENTE'"
+         [class.border-success]="e.status === 'APROVADA'"
+         [class.border-danger]="e.status === 'REPROVADA'"
+         [class.border-secondary]="e.status === 'DESATIVADA'">
+      <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+          <h6 class="mb-0"><i class="fas fa-building text-primary me-1" aria-hidden="true"></i>{{ e.nome }}</h6>
+          <span class="badge" [class]="corStatus(e.status)">{{ rotulos[e.status] }}</span>
+        </div>
+
+        <div class="row small g-2">
+          <div class="col-sm-6"><span class="text-muted">CNPJ:</span> {{ e.cnpj }}</div>
+          <div class="col-sm-6"><span class="text-muted">Responsável:</span> {{ e.responsavel || '—' }}</div>
+          <div class="col-sm-6 text-break"><span class="text-muted">E-mail (login):</span> {{ e.email || 'sem login' }}</div>
+          <div class="col-sm-6"><span class="text-muted">Telefone:</span> {{ e.telefone || '—' }}</div>
+          @if (e.cadastradaEm) {
+            <div class="col-sm-6"><span class="text-muted">Cadastro em:</span> {{ e.cadastradaEm | date: 'dd/MM/yyyy HH:mm' }}</div>
+          }
+          @if (e.avaliadaEm) {
+            <div class="col-sm-6">
+              <span class="text-muted">Última avaliação:</span> {{ e.avaliadaEm | date: 'dd/MM/yyyy HH:mm' }} por {{ e.avaliadaPor }}
+            </div>
+          }
+          @if (e.motivoStatus) {
+            <div class="col-12">
+              <span class="text-muted">Motivo{{ e.status === 'DESATIVADA' ? ' (interno)' : '' }}:</span> {{ e.motivoStatus }}
+            </div>
+          }
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          @switch (e.status) {
+            @case ('PENDENTE') {
+              <button type="button" class="btn btn-success btn-sm" (click)="aprovar(e)">
+                <i class="fas fa-check me-1" aria-hidden="true"></i>Aprovar
+              </button>
+              <button type="button" class="btn btn-outline-danger btn-sm" (click)="reprovar(e)">
+                <i class="fas fa-times me-1" aria-hidden="true"></i>Reprovar
+              </button>
+            }
+            @case ('APROVADA') {
+              <button type="button" class="btn btn-outline-secondary btn-sm" (click)="desativar(e)">
+                <i class="fas fa-ban me-1" aria-hidden="true"></i>Desativar
+              </button>
+            }
+            @default {
+              <button type="button" class="btn btn-outline-success btn-sm" (click)="aprovar(e)">
+                <i class="fas fa-undo me-1" aria-hidden="true"></i>Reativar
+              </button>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  } @empty {
+    <p class="text-muted">Nenhuma empresa nesta situação.</p>
+  }
+}

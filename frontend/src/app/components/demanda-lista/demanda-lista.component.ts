@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { MdbModalService } from 'mdb-angular-ui-kit/modal';
 import { Subscription, interval, skip } from 'rxjs';
 import { Demanda, Pagina, ROTULOS_SITUACAO, SituacaoDemanda } from '../../models/demanda.model';
@@ -19,7 +20,7 @@ const INTERVALO_ATUALIZACAO_MS = 10000;
 @Component({
   selector: 'app-demanda-lista',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './demanda-lista.component.html',
   styles: [
     `
@@ -50,6 +51,8 @@ export class DemandaListaComponent implements OnInit, OnDestroy {
   // RN-01: só ADMIN vê os botões. Esconder é só conforto: o back-end continua barrando quem não é ADMIN (403).
   readonly ehAdmin = this.auth.isAdmin();
   readonly ehAluno = this.auth.perfil() === 'ALUNO';
+  // a EMPRESA só recebe as próprias demandas (o back-end filtra pelo token)
+  readonly ehEmpresa = this.auth.isEmpresa();
 
   empresas: Empresa[] = [];
   pagina: Pagina<Demanda> | null = null;

@@ -59,6 +59,10 @@ export class AuthService {
     return this.perfil() === 'ADMIN';
   }
 
+  isEmpresa(): boolean {
+    return this.perfil() === 'EMPRESA';
+  }
+
   /**
    * Lê o campo "exp" (segundos) do payload do JWT. Só serve para a tela saber se a sessão acabou:
    * quem valida a assinatura de verdade é o back-end. Token ilegível conta como expirado.

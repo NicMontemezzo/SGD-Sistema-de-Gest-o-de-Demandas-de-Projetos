@@ -62,6 +62,28 @@ export class NotificacaoService {
     return resultado.isConfirmed;
   }
 
+  /**
+   * Pede um texto obrigatório (ex.: motivo da reprovação). Resolve null se o usuário cancelar.
+   * Ex.: const motivo = await this.notificacao.pedirTexto('Reprovar cadastro', 'Motivo');
+   */
+  async pedirTexto(titulo: string, rotulo: string, textoConfirmar = 'Confirmar', minimo = 5): Promise<string | null> {
+    const resultado = await Swal.fire({
+      title: titulo,
+      input: 'textarea',
+      inputLabel: rotulo,
+      inputAttributes: { maxlength: '500' },
+      showCancelButton: true,
+      confirmButtonText: textoConfirmar,
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: this.corPerigo,
+      cancelButtonColor: this.corCancelar,
+      reverseButtons: true,
+      inputValidator: valor =>
+        !valor || valor.trim().length < minimo ? `Escreva pelo menos ${minimo} caracteres.` : undefined
+    });
+    return resultado.isConfirmed ? (resultado.value as string).trim() : null;
+  }
+
   private montarHtml(mensagem: string, detalhes: string[]): string {
     const texto = this.escapar(mensagem);
     if (detalhes.length === 0) {

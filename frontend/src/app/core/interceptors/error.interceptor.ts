@@ -16,6 +16,8 @@ export const SILENCIAR_ERRO = new HttpContextToken<boolean>(() => false);
 
 const ROTA_LOGIN = '/login';
 const MENSAGEM_PADRAO = 'Não foi possível concluir a operação.';
+/** Mensagem genérica do 403 no back-end (GlobalExceptionHandler.MENSAGEM_ACESSO_NEGADO). */
+const MENSAGEM_ACESSO_NEGADO_API = 'Acesso negado';
 
 /** Já está mandando para o login: os outros 401 que chegarem juntos não repetem o aviso. */
 let encerrandoSessao = false;
@@ -72,7 +74,13 @@ function tratar(erro: HttpErrorResponse, notificacao: NotificacaoService): void 
       notificacao.erro(mensagem, [], 'Falha no login');
       break;
     case 403:
-      notificacao.aviso('Você não tem permissão para realizar esta ação.', 'Acesso negado');
+      // empresa em análise, reprovada ou desativada: o back-end explica o motivo; o resto é falta de permissão
+      notificacao.aviso(
+        corpo?.message && corpo.message !== MENSAGEM_ACESSO_NEGADO_API
+          ? corpo.message
+          : 'Você não tem permissão para realizar esta ação.',
+        'Acesso negado'
+      );
       break;
     case 404:
       notificacao.aviso(mensagem, 'Não encontrado');

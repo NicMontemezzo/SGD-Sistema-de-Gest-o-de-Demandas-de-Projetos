@@ -3,6 +3,13 @@
   min-height: 100vh;
 }
 
+// em tela estreita os links quebram de linha em vez de empurrar a página para o lado
+.navbar .container,
+.navbar-nav {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+}
+
 .sino {
   position: relative;
   box-shadow: none;
