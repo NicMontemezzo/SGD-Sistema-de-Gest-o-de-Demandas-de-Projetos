@@ -172,4 +172,96 @@ class DemandaServiceTest {
         assertThrows(RecursoNaoEncontradoException.class,
                 () -> demandaService.atualizar(10L, request(99L, 0L)));
     }
+
+    // ---------- situações do fluxo de grupos (EM_ANALISE, RESERVADA, ATRIBUIDA) ----------
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.EnumSource(value = SituacaoDemanda.class,
+            names = {"EM_ANALISE", "RESERVADA", "ATRIBUIDA"})
+    void naoDeveCriarDemandaComSituacaoDeGrupo(SituacaoDemanda situacao) {
+        when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
+        DemandaRequest req = new DemandaRequest("Sistema de estoque", "Desc", null, 1L, situacao, null);
+
+        RegraNegocioException ex = assertThrows(RegraNegocioException.class, () -> demandaService.criar(req));
+        assertEquals(DemandaService.MENSAGEM_SITUACAO_DE_GRUPO, ex.getMessage());
+        verify(demandaRepository, never()).save(any());
+    }
+
+    @Test
+    void naoDeveMudarSituacaoDeDemandaQueEstaComUmGrupo() {
+        Demanda existente = demandaExistente(SituacaoDemanda.RESERVADA);
+        when(demandaRepository.findById(10L)).thenReturn(Optional.of(existente));
+        when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
+        DemandaRequest req = new DemandaRequest("Novo título", "Nova desc", null, 1L,
+                SituacaoDemanda.DISPONIVEL, 0L);
+
+        assertThrows(RegraNegocioException.class, () -> demandaService.atualizar(10L, req));
+        assertEquals(SituacaoDemanda.RESERVADA, existente.getSituacao());
+        verify(demandaRepository, never()).save(any());
+    }
+
+    @Test
+    void naoDevePassarDemandaParaSituacaoDeGrupoPeloFormulario() {
+        Demanda existente = demandaExistente(SituacaoDemanda.DISPONIVEL);
+        when(demandaRepository.findById(10L)).thenReturn(Optional.of(existente));
+        when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
+        DemandaRequest req = new DemandaRequest("Novo título", "Nova desc", null, 1L,
+                SituacaoDemanda.ATRIBUIDA, 0L);
+
+        assertThrows(RegraNegocioException.class, () -> demandaService.atualizar(10L, req));
+    }
+
+    @Test
+    void deveEncerrarDemandaEmAndamento() {
+        Demanda existente = demandaExistente(SituacaoDemanda.ATRIBUIDA);
+        when(demandaRepository.findById(10L)).thenReturn(Optional.of(existente));
+        when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
+        when(demandaRepository.save(any(Demanda.class))).thenAnswer(inv -> inv.getArgument(0));
+        DemandaRequest req = new DemandaRequest("Antigo título", "Antiga", null, 1L,
+                SituacaoDemanda.ENCERRADA, 0L);
+
+        DemandaResponse resposta = demandaService.atualizar(10L, req);
+
+        assertEquals(SituacaoDemanda.ENCERRADA, resposta.situacao());
+    }
+
+    @Test
+    void naoDeveDevolverDemandaEmAndamentoParaDisponivel() {
+        Demanda existente = demandaExistente(SituacaoDemanda.ATRIBUIDA);
+        when(demandaRepository.findById(10L)).thenReturn(Optional.of(existente));
+        when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
+        DemandaRequest req = new DemandaRequest("Antigo título", "Antiga", null, 1L,
+                SituacaoDemanda.DISPONIVEL, 0L);
+
+        assertThrows(RegraNegocioException.class, () -> demandaService.atualizar(10L, req));
+        assertEquals(SituacaoDemanda.ATRIBUIDA, existente.getSituacao());
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.EnumSource(value = SituacaoDemanda.class, names = {"EM_ANALISE", "RESERVADA"})
+    void naoDeveEncerrarDemandaQueAindaNaoFoiAceita(SituacaoDemanda situacao) {
+        Demanda existente = demandaExistente(situacao);
+        when(demandaRepository.findById(10L)).thenReturn(Optional.of(existente));
+        when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
+        DemandaRequest req = new DemandaRequest("Antigo título", "Antiga", null, 1L,
+                SituacaoDemanda.ENCERRADA, 0L);
+
+        assertThrows(RegraNegocioException.class, () -> demandaService.atualizar(10L, req));
+        verify(demandaRepository, never()).save(any());
+    }
+
+    @Test
+    void deveEditarDadosDeDemandaComGrupoMantendoASituacao() {
+        Demanda existente = demandaExistente(SituacaoDemanda.EM_ANALISE);
+        when(demandaRepository.findById(10L)).thenReturn(Optional.of(existente));
+        when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
+        when(demandaRepository.save(any(Demanda.class))).thenAnswer(inv -> inv.getArgument(0));
+        DemandaRequest req = new DemandaRequest("Novo título", "Nova desc", null, 1L,
+                SituacaoDemanda.EM_ANALISE, 0L);
+
+        DemandaResponse resposta = demandaService.atualizar(10L, req);
+
+        assertEquals("Novo título", resposta.titulo());
+        assertEquals(SituacaoDemanda.EM_ANALISE, resposta.situacao());
+    }
 }

@@ -2,10 +2,9 @@ import { Routes } from '@angular/router';
 import { LayoutComponent } from './layout/layout.component';
 import { NaoEncontradaComponent } from './pages/nao-encontrada/nao-encontrada.component';
 import { DemandaListaComponent } from './components/demanda-lista/demanda-lista.component';
-import { authGuard } from './core/guards/auth.guard';
+import { adminGuard, authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'demandas', pathMatch: 'full' },
   {
     path: 'login',
     title: 'SGD | Entrar',
@@ -13,11 +12,22 @@ export const routes: Routes = [
   },
   {
     // rotas filhas abrem dentro do <router-outlet> do layout (navbar fica fixa)
-    path: 'demandas',
+    path: '',
     component: LayoutComponent,
     canActivate: [authGuard],
     canActivateChild: [authGuard],
-    children: [{ path: '', title: 'SGD | Demandas', component: DemandaListaComponent }]
+    children: [
+      { path: '', redirectTo: 'demandas', pathMatch: 'full' },
+      { path: 'demandas', title: 'SGD | Demandas', component: DemandaListaComponent },
+      {
+        // pedidos dos grupos: só a coordenação (ADMIN)
+        path: 'solicitacoes',
+        title: 'SGD | Solicitações',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./pages/solicitacoes/solicitacoes.component').then((m) => m.SolicitacoesComponent)
+      }
+    ]
   },
   { path: '**', title: 'SGD | Página não encontrada', component: NaoEncontradaComponent }
 ];

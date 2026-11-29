@@ -6,6 +6,45 @@
   </button>
 </div>
 
+<!-- Aluno: situação do pedido do seu grupo -->
+<ng-container *ngIf="ehAluno">
+  <div class="card shadow-sm mb-3" *ngIf="meuGrupo as g; else semGrupo"
+       [class.border-start]="true" [class.border-4]="true"
+       [class.border-warning]="g.status === 'AGUARDANDO_ADMIN' || g.status === 'AGUARDANDO_DEMANDANTE'"
+       [class.border-success]="g.status === 'CONFIRMADO'"
+       [class.border-danger]="g.status === 'RECUSADO_ADMIN' || g.status === 'RECUSADO_DEMANDANTE' || g.status === 'EXPIRADO'">
+    <div class="card-body py-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+          <h6 class="mb-1"><i class="fas fa-users me-1" aria-hidden="true"></i>Meu grupo: {{ g.nome }}</h6>
+          <small class="text-muted d-block">Demanda: <strong>{{ g.demandaTitulo }}</strong> ({{ g.empresaNome }})</small>
+          <small class="text-muted d-block">Integrantes: {{ g.liderNome }} (líder), {{ colegas(g) }}</small>
+        </div>
+        <span class="badge"
+              [class.badge-warning]="g.status === 'AGUARDANDO_ADMIN' || g.status === 'AGUARDANDO_DEMANDANTE'"
+              [class.badge-success]="g.status === 'CONFIRMADO'"
+              [class.badge-danger]="g.status === 'RECUSADO_ADMIN' || g.status === 'RECUSADO_DEMANDANTE' || g.status === 'EXPIRADO'">
+          {{ rotulosGrupo[g.status] }}
+        </span>
+      </div>
+      <p class="mb-0 mt-2 small" [ngSwitch]="g.status">
+        <span *ngSwitchCase="'AGUARDANDO_ADMIN'">A coordenação está analisando se a demanda combina com o que o grupo estuda neste semestre.</span>
+        <span *ngSwitchCase="'AGUARDANDO_DEMANDANTE'">Aprovado pela coordenação! Aguardando o demandante aceitar até <strong>{{ g.prazoConfirmacao | date: 'dd/MM/yyyy HH:mm' }}</strong>.</span>
+        <span *ngSwitchCase="'CONFIRMADO'">O demandante aceitou: a demanda é do seu grupo.</span>
+        <span *ngSwitchCase="'RECUSADO_ADMIN'">A coordenação recusou o pedido. Você pode escolher outra demanda disponível.</span>
+        <span *ngSwitchCase="'RECUSADO_DEMANDANTE'">O demandante não aceitou o grupo. Você pode escolher outra demanda disponível.</span>
+        <span *ngSwitchCase="'EXPIRADO'">O prazo do demandante terminou sem resposta. Você pode escolher outra demanda disponível.</span>
+      </p>
+    </div>
+  </div>
+  <ng-template #semGrupo>
+    <div class="note note-info mb-3">
+      Escolha uma demanda <strong>disponível</strong> e clique em <strong>Tenho interesse</strong> para montar seu grupo.
+      Cada aluno pode escolher apenas uma demanda.
+    </div>
+  </ng-template>
+</ng-container>
+
 <form class="row g-2 mb-3" (ngSubmit)="buscar()">
   <div class="col-md-4">
     <input type="text" class="form-control" name="titulo" placeholder="Buscar por título"
@@ -37,38 +76,50 @@
         <th>Empresa</th>
         <th>Tecnologias</th>
         <th>Situação</th>
-        <th class="text-end" *ngIf="ehAdmin">Ações</th>
+        <th class="text-end">Ações</th>
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let d of pagina?.content">
+      <tr *ngFor="let d of pagina?.content" [class.indisponivel]="d.situacao !== 'DISPONIVEL'">
         <td>{{ d.titulo }}</td>
         <td>{{ d.empresaNome }}</td>
         <td>{{ d.tecnologias || '—' }}</td>
-        <td>
+        <td class="text-nowrap">
+          <!-- só a disponível fica verde; escolhida por um grupo ou encerrada fica cinza -->
           <span class="badge"
                 [class.badge-success]="d.situacao === 'DISPONIVEL'"
-                [class.badge-secondary]="d.situacao === 'ENCERRADA'">
+                [class.badge-secondary]="d.situacao !== 'DISPONIVEL'">
             {{ rotuloSituacao(d.situacao) }}
           </span>
+          <span class="badge badge-primary ms-1" *ngIf="ehDoMeuGrupo(d)">Seu grupo</span>
         </td>
-        <td class="text-end text-nowrap" *ngIf="ehAdmin">
-          <!-- RN-03: demanda encerrada não pode ser editada -->
-          <button type="button" class="btn btn-sm btn-primary me-2" (click)="editar(d)"
-                  [disabled]="d.situacao === 'ENCERRADA'"
-                  [title]="d.situacao === 'ENCERRADA' ? 'Demanda encerrada não pode ser editada' : 'Editar'">
-            Editar
-          </button>
-          <button type="button" class="btn btn-sm btn-danger" (click)="excluir(d)">Excluir</button>
+        <td class="text-end text-nowrap">
+          <ng-container *ngIf="ehAdmin">
+            <!-- RN-03: demanda encerrada não pode ser editada -->
+            <button type="button" class="btn btn-sm btn-primary me-2" (click)="editar(d)"
+                    [disabled]="d.situacao === 'ENCERRADA'"
+                    [title]="d.situacao === 'ENCERRADA' ? 'Demanda encerrada não pode ser editada' : 'Editar'">
+              Editar
+            </button>
+            <button type="button" class="btn btn-sm btn-danger" (click)="excluir(d)">Excluir</button>
+          </ng-container>
+          <ng-container *ngIf="ehAluno">
+            <button type="button" class="btn btn-sm btn-success" *ngIf="d.situacao === 'DISPONIVEL'; else semAcao"
+                    [disabled]="grupoAtivo" (click)="tenhoInteresse(d)"
+                    [title]="grupoAtivo ? 'Você já escolheu uma demanda' : 'Escolher esta demanda e montar o grupo'">
+              <i class="fas fa-hand-paper me-1" aria-hidden="true"></i>Tenho interesse
+            </button>
+            <ng-template #semAcao><span class="text-muted small">Indisponível</span></ng-template>
+          </ng-container>
         </td>
       </tr>
       <tr *ngIf="!carregando && pagina?.content?.length === 0">
-        <td [attr.colspan]="ehAdmin ? 5 : 4" class="text-center text-muted py-4">
+        <td colspan="5" class="text-center text-muted py-4">
           Nenhuma demanda encontrada.
         </td>
       </tr>
       <tr *ngIf="carregando">
-        <td [attr.colspan]="ehAdmin ? 5 : 4" class="text-center text-muted py-4">Carregando...</td>
+        <td colspan="5" class="text-center text-muted py-4">Carregando...</td>
       </tr>
     </tbody>
   </table>

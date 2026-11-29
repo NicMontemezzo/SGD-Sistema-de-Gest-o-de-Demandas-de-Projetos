@@ -1,0 +1,60 @@
+<div class="modal-header">
+  <h5 class="modal-title">Tenho interesse nesta demanda</h5>
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="cancelar()"></button>
+</div>
+
+<form (ngSubmit)="enviar()">
+  <div class="modal-body">
+    <div class="note note-primary mb-3">
+      <strong>{{ demanda.titulo }}</strong><br />
+      <small class="text-muted">{{ demanda.empresaNome }}</small>
+    </div>
+
+    <p class="mb-3">
+      Você será o <strong>líder</strong> do grupo. Cada aluno pode escolher apenas <strong>uma</strong> demanda.
+      Depois de enviar, a coordenação analisa o pedido.
+    </p>
+
+    <div class="mb-3">
+      <label class="form-label" for="nomeGrupo">Nome do grupo *</label>
+      <input id="nomeGrupo" name="nomeGrupo" class="form-control" maxlength="80" [(ngModel)]="nomeGrupo"
+             [class.is-invalid]="tentouEnviar && !nomeValido" />
+      <div class="invalid-feedback">Informe de 3 a 80 caracteres.</div>
+    </div>
+
+    <label class="form-label mb-1">Colegas do grupo * <small class="text-muted">(de 1 a {{ maximoColegas }})</small></label>
+    <div class="list-group mb-1">
+      <div class="list-group-item d-flex align-items-center bg-light">
+        <i class="fas fa-crown text-warning me-2" aria-hidden="true"></i>
+        <span class="flex-fill">{{ lider }}</span>
+        <span class="badge badge-primary">Líder</span>
+      </div>
+
+      @if (carregando) {
+        <div class="list-group-item text-muted">Carregando alunos...</div>
+      }
+
+      @for (aluno of alunos; track aluno.login) {
+        <label class="list-group-item d-flex align-items-center mb-0"
+               [class.text-muted]="bloqueado(aluno)" [style.cursor]="bloqueado(aluno) ? 'not-allowed' : 'pointer'">
+          <input type="checkbox" class="form-check-input me-2 mt-0" [checked]="selecionados.has(aluno.login)"
+                 [disabled]="bloqueado(aluno)" (change)="alternar(aluno)" />
+          <span class="flex-fill">{{ aluno.nome }}</span>
+          @if (aluno.emGrupo) {
+            <small>já está em um grupo</small>
+          }
+        </label>
+      }
+    </div>
+    @if (tentouEnviar && selecionados.size === 0) {
+      <small class="text-danger">Selecione pelo menos um colega.</small>
+    }
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="cancelar()">Cancelar</button>
+    <button type="submit" class="btn btn-primary" [disabled]="enviando || carregando">
+      {{ enviando ? 'Enviando...' : 'Enviar pedido' }}
+    </button>
+  </div>
+</form>

@@ -30,6 +30,8 @@ import java.util.Objects;
 public class DemandaService {
 
     static final String MENSAGEM_TITULO_REPETIDO = "Já existe uma demanda com este título para a empresa";
+    static final String MENSAGEM_SITUACAO_DE_GRUPO =
+            "Esta situação é controlada pelo pedido do grupo e não pode ser alterada pelo formulário";
 
     private final DemandaRepository demandaRepository;
     private final EmpresaRepository empresaRepository;
@@ -44,6 +46,10 @@ public class DemandaService {
         if (demandaRepository.existsByTituloIgnoreCaseAndEmpresaId(request.titulo(), request.empresaId())) {
             log.warn("Título '{}' repetido na empresa {}", request.titulo(), request.empresaId());
             throw new ConflitoException(MENSAGEM_TITULO_REPETIDO);
+        }
+
+        if (request.situacao() != null && request.situacao().controladaPorGrupo()) {
+            throw new RegraNegocioException(MENSAGEM_SITUACAO_DE_GRUPO);
         }
 
         Demanda demanda = new Demanda();
@@ -83,8 +89,19 @@ public class DemandaService {
             throw new ConflitoException(MENSAGEM_TITULO_REPETIDO);
         }
 
+        // EM_ANALISE, RESERVADA e ATRIBUIDA só mudam pelo fluxo de grupos (GrupoService).
+        // Exceção: a demanda em andamento (ATRIBUIDA) pode ser ENCERRADA quando o projeto termina;
+        // o grupo continua CONFIRMADO, então os alunos seguem sem poder pegar outra demanda.
+        boolean mudouSituacao = request.situacao() != null && request.situacao() != demanda.getSituacao();
+        boolean encerrandoProjeto = demanda.getSituacao() == SituacaoDemanda.ATRIBUIDA
+                && request.situacao() == SituacaoDemanda.ENCERRADA;
+        if (mudouSituacao && !encerrandoProjeto
+                && (demanda.getSituacao().controladaPorGrupo() || request.situacao().controladaPorGrupo())) {
+            throw new RegraNegocioException(MENSAGEM_SITUACAO_DE_GRUPO);
+        }
+
         preencher(demanda, request, empresa);
-        if (request.situacao() != null) {
+        if (mudouSituacao) {
             demanda.setSituacao(request.situacao());
         }
 

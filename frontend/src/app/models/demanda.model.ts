@@ -1,5 +1,18 @@
-// RN-03: só estas duas situações existem no back-end
-export type SituacaoDemanda = 'DISPONIVEL' | 'ENCERRADA';
+// RN-03 + fluxo de grupos: EM_ANALISE, RESERVADA e ATRIBUIDA mudam só pelo pedido do grupo
+export type SituacaoDemanda = 'DISPONIVEL' | 'EM_ANALISE' | 'RESERVADA' | 'ATRIBUIDA' | 'ENCERRADA';
+
+export const ROTULOS_SITUACAO: Record<SituacaoDemanda, string> = {
+  DISPONIVEL: 'Disponível',
+  EM_ANALISE: 'Em análise',
+  RESERVADA: 'Aguardando demandante',
+  ATRIBUIDA: 'Em andamento', // o demandante aceitou o grupo
+  ENCERRADA: 'Encerrada'
+};
+
+/** Situações que o formulário de edição não pode alterar (são do fluxo de grupos). */
+export function controladaPorGrupo(situacao: SituacaoDemanda): boolean {
+  return situacao === 'EM_ANALISE' || situacao === 'RESERVADA' || situacao === 'ATRIBUIDA';
+}
 
 export interface Demanda {
   id: number;
