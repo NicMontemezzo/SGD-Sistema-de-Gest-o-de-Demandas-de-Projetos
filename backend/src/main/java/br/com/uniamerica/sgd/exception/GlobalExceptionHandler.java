@@ -83,6 +83,13 @@ public class GlobalExceptionHandler {
         return montar(HttpStatus.UNAUTHORIZED, ex.getMessage(), request, List.of());
     }
 
+    /** Empresa com login e senha certos, mas com o cadastro em análise, reprovado ou desativado. */
+    @ExceptionHandler(EmpresaNaoAprovadaException.class)
+    public ResponseEntity<ErrorResponse> tratarEmpresaNaoAprovada(EmpresaNaoAprovadaException ex,
+            HttpServletRequest request) {
+        return montar(HttpStatus.FORBIDDEN, ex.getMessage(), request, List.of());
+    }
+
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErrorResponse> tratarAutenticacao(AuthenticationException ex, HttpServletRequest request) {
         return montar(HttpStatus.UNAUTHORIZED, MENSAGEM_NAO_AUTENTICADO, request, List.of());

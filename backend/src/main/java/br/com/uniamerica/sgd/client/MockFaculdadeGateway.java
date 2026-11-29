@@ -2,11 +2,13 @@ package br.com.uniamerica.sgd.client;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.List;
 
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import br.com.uniamerica.sgd.entity.Perfil;
 import br.com.uniamerica.sgd.exception.CredenciaisInvalidasException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -43,6 +45,14 @@ public class MockFaculdadeGateway implements FaculdadeGateway {
                     log.warn("[mock] Falha de login para '{}'", login);
                     return new CredenciaisInvalidasException(MENSAGEM_CREDENCIAIS_INVALIDAS);
                 });
+    }
+
+    @Override
+    public List<UsuarioFaculdade> listarAlunos() {
+        return properties.usuarios().stream()
+                .filter(usuario -> usuario.perfil() == Perfil.ALUNO)
+                .map(usuario -> new UsuarioFaculdade(usuario.login(), usuario.nome(), usuario.perfil()))
+                .toList();
     }
 
     /** Senha não configurada nunca autentica; comparação em tempo constante. */

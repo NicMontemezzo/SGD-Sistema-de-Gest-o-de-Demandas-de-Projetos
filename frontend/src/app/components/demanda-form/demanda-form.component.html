@@ -34,7 +34,26 @@
       <div class="invalid-feedback" *ngIf="invalido('empresaId')">Selecione a empresa.</div>
     </div>
 
-    <div class="mb-3" *ngIf="editando">
+    <!-- EM_ANALISE e RESERVADA mudam só pela tela de Solicitações -->
+    <div class="mb-3" *ngIf="editando && situacaoDeGrupo && !emAndamento">
+      <label class="form-label">Situação</label>
+      <input class="form-control" [value]="rotuloSituacao" disabled />
+      <div class="form-text">Esta demanda está com um grupo. A situação muda pela tela de Solicitações.</div>
+    </div>
+
+    <!-- Em andamento (ATRIBUIDA): a única mudança possível é encerrar quando o projeto terminar -->
+    <div class="mb-3" *ngIf="editando && emAndamento">
+      <label class="form-label" for="situacaoAndamento">Situação</label>
+      <select id="situacaoAndamento" class="form-select" formControlName="situacao">
+        <option value="ATRIBUIDA">Em andamento</option>
+        <option value="ENCERRADA">Encerrada (projeto concluído)</option>
+      </select>
+      <div class="form-text" *ngIf="form.controls.situacao.value === 'ENCERRADA'">
+        Depois de encerrada, a demanda não poderá mais ser editada. O grupo continua com ela no histórico.
+      </div>
+    </div>
+
+    <div class="mb-3" *ngIf="editando && !situacaoDeGrupo">
       <label class="form-label" for="situacao">Situação</label>
       <select id="situacao" class="form-select" formControlName="situacao">
         <option value="DISPONIVEL">Disponível</option>

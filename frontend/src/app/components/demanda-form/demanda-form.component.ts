@@ -3,7 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MdbModalRef } from 'mdb-angular-ui-kit/modal';
-import { Demanda, DemandaRequest } from '../../models/demanda.model';
+import { Demanda, DemandaRequest, ROTULOS_SITUACAO, controladaPorGrupo } from '../../models/demanda.model';
 import { Empresa } from '../../models/empresa.model';
 import { DemandaService } from '../../core/services/demanda.service';
 import { EmpresaService } from '../../core/services/empresa.service';
@@ -37,6 +37,19 @@ export class DemandaFormComponent implements OnInit {
 
   get editando(): boolean {
     return !!this.demanda;
+  }
+
+  get situacaoDeGrupo(): boolean {
+    return !!this.demanda && controladaPorGrupo(this.demanda.situacao);
+  }
+
+  /** Demanda em andamento (o demandante aceitou o grupo): o ADMIN só pode encerrá-la quando o projeto terminar. */
+  get emAndamento(): boolean {
+    return this.demanda?.situacao === 'ATRIBUIDA';
+  }
+
+  get rotuloSituacao(): string {
+    return this.demanda ? ROTULOS_SITUACAO[this.demanda.situacao] : '';
   }
 
   ngOnInit(): void {

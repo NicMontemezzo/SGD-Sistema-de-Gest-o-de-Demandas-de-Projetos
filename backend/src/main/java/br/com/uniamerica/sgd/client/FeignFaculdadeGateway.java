@@ -1,8 +1,11 @@
 package br.com.uniamerica.sgd.client;
 
+import java.util.List;
+
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import br.com.uniamerica.sgd.client.FaculdadeFeignClient.FaculdadeAlunoResponse;
 import br.com.uniamerica.sgd.client.FaculdadeFeignClient.FaculdadeLoginRequest;
 import br.com.uniamerica.sgd.client.FaculdadeFeignClient.FaculdadeLoginResponse;
 import br.com.uniamerica.sgd.entity.Perfil;
@@ -47,6 +50,24 @@ public class FeignFaculdadeGateway implements FaculdadeGateway {
         UsuarioFaculdade usuario = converter(resposta);
         log.info("Usuário '{}' autenticado pela API da faculdade com perfil {}", usuario.login(), usuario.perfil());
         return usuario;
+    }
+
+    @Override
+    public List<UsuarioFaculdade> listarAlunos() {
+        List<FaculdadeAlunoResponse> resposta;
+        try {
+            resposta = faculdadeFeignClient.listarAlunos();
+        } catch (FeignException ex) {
+            log.error("API da faculdade falhou ao listar alunos (status {})", ex.status());
+            throw new ServicoExternoIndisponivelException(MENSAGEM_INDISPONIVEL, ex);
+        }
+        if (resposta == null) {
+            return List.of();
+        }
+        return resposta.stream()
+                .filter(aluno -> aluno != null && aluno.login() != null)
+                .map(aluno -> new UsuarioFaculdade(aluno.login(), aluno.nome(), Perfil.ALUNO))
+                .toList();
     }
 
     private UsuarioFaculdade converter(FaculdadeLoginResponse resposta) {

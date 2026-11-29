@@ -6,12 +6,67 @@
 
     <ul class="navbar-nav me-auto">
       <li class="nav-item">
-        <a class="nav-link" routerLink="/demandas" routerLinkActive="active">Demandas</a>
+        <a class="nav-link" routerLink="/demandas" routerLinkActive="active">{{ ehEmpresa ? 'Minhas demandas' : 'Demandas' }}</a>
       </li>
+      @if (ehAdmin) {
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/solicitacoes" routerLinkActive="active">Solicitações</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/empresas" routerLinkActive="active">
+            Empresas
+            @if (empresasPendentes > 0) {
+              <span class="badge rounded-pill badge-danger ms-1" [attr.aria-label]="empresasPendentes + ' cadastro(s) aguardando análise'">{{ empresasPendentes }}</span>
+            }
+          </a>
+        </li>
+      }
+      @if (ehEmpresa) {
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/pedidos" routerLinkActive="active">
+            Pedidos dos grupos
+            @if (pedidosAguardando > 0) {
+              <span class="badge rounded-pill badge-danger ms-1" [attr.aria-label]="pedidosAguardando + ' pedido(s) aguardando resposta'">{{ pedidosAguardando }}</span>
+            }
+          </a>
+        </li>
+      }
     </ul>
 
+    @if (ehAdmin) {
+      <!-- Sino: pedidos dos grupos aguardando a coordenação -->
+      <div class="position-relative me-3">
+        <button type="button" class="btn btn-link text-white p-1 sino" (click)="sinoAberto = !sinoAberto"
+                [attr.aria-label]="pendentes.length + ' solicitação(ões) pendente(s)'">
+          <i class="fas fa-bell fa-lg" aria-hidden="true"></i>
+          @if (pendentes.length > 0) {
+            <span class="badge rounded-pill badge-danger contador">{{ pendentes.length }}</span>
+          }
+        </button>
+
+        @if (sinoAberto) {
+          <div class="card shadow-4 painel-sino">
+            <div class="card-header py-2"><strong>Notificações</strong></div>
+            <ul class="list-group list-group-flush">
+              @for (g of pendentes; track g.id) {
+                <li class="list-group-item list-group-item-action small" role="button" (click)="abrirSolicitacoes()">
+                  <i class="fas fa-users text-primary me-1" aria-hidden="true"></i>{{ mensagem(g) }}
+                </li>
+              } @empty {
+                <li class="list-group-item small text-muted">Nenhuma solicitação pendente.</li>
+              }
+            </ul>
+            <div class="card-footer py-2 text-center">
+              <button type="button" class="btn btn-link btn-sm p-0" (click)="abrirSolicitacoes()">Ver solicitações</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
     @if (nome) {
-      <span class="navbar-text text-white me-3">
+      <!-- no celular só o botão Sair: o nome ocupa espaço demais -->
+      <span class="navbar-text text-white me-3 d-none d-md-inline">
         <i class="fas fa-user-circle me-1" aria-hidden="true"></i>{{ nome }}
         <span class="badge badge-light ms-1">{{ perfil }}</span>
       </span>
@@ -26,3 +81,20 @@
 <main class="container py-4">
   <router-outlet />
 </main>
+
+<!-- Avisos de pedidos novos (próprios, sem SweetAlert, para não fechar um diálogo aberto) -->
+<div class="area-avisos">
+  @for (a of avisos; track a.id) {
+    <div class="card shadow-4 mb-2 aviso" role="status">
+      <div class="card-body py-2 px-3 d-flex align-items-start">
+        <i class="fas fa-bell text-warning mt-1 me-2" aria-hidden="true"></i>
+        <div class="flex-fill">
+          <strong class="d-block small">Nova solicitação de grupo</strong>
+          <span class="small">{{ a.texto }}</span>
+          <button type="button" class="btn btn-link btn-sm p-0 d-block" (click)="abrirSolicitacoes()">Analisar</button>
+        </div>
+        <button type="button" class="btn-close ms-2" aria-label="Fechar" (click)="fecharAviso(a)"></button>
+      </div>
+    </div>
+  }
+</div>

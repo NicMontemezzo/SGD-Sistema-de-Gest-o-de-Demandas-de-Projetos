@@ -12,6 +12,12 @@ const CHAVE_PERFIL = 'sgd.perfil';
 export class AuthService {
   private readonly http = inject(HttpClient);
 
+  /**
+   * A sessão fica no sessionStorage, que é separado por aba. Com o localStorage (dividido entre as abas),
+   * entrar ou sair numa aba trocava o usuário das outras: o ADMIN ficava sem token e os cliques dele davam 401.
+   */
+  private readonly sessao = sessionStorage;
+
   login(request: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${environment.apiUrl}/auth/login`, request).pipe(
       tap((resposta) => this.guardar(resposta))
@@ -19,21 +25,21 @@ export class AuthService {
   }
 
   logout(): void {
-    localStorage.removeItem(CHAVE_TOKEN);
-    localStorage.removeItem(CHAVE_NOME);
-    localStorage.removeItem(CHAVE_PERFIL);
+    this.sessao.removeItem(CHAVE_TOKEN);
+    this.sessao.removeItem(CHAVE_NOME);
+    this.sessao.removeItem(CHAVE_PERFIL);
   }
 
   token(): string | null {
-    return localStorage.getItem(CHAVE_TOKEN);
+    return this.sessao.getItem(CHAVE_TOKEN);
   }
 
   nome(): string | null {
-    return localStorage.getItem(CHAVE_NOME);
+    return this.sessao.getItem(CHAVE_NOME);
   }
 
   perfil(): Perfil | null {
-    return localStorage.getItem(CHAVE_PERFIL) as Perfil | null;
+    return this.sessao.getItem(CHAVE_PERFIL) as Perfil | null;
   }
 
   /** Há token e ele ainda não expirou. Token vencido é apagado na hora. */
@@ -53,6 +59,10 @@ export class AuthService {
     return this.perfil() === 'ADMIN';
   }
 
+  isEmpresa(): boolean {
+    return this.perfil() === 'EMPRESA';
+  }
+
   /**
    * Lê o campo "exp" (segundos) do payload do JWT. Só serve para a tela saber se a sessão acabou:
    * quem valida a assinatura de verdade é o back-end. Token ilegível conta como expirado.
@@ -68,8 +78,8 @@ export class AuthService {
   }
 
   private guardar(resposta: LoginResponse): void {
-    localStorage.setItem(CHAVE_TOKEN, resposta.token);
-    localStorage.setItem(CHAVE_NOME, resposta.nome);
-    localStorage.setItem(CHAVE_PERFIL, resposta.perfil);
+    this.sessao.setItem(CHAVE_TOKEN, resposta.token);
+    this.sessao.setItem(CHAVE_NOME, resposta.nome);
+    this.sessao.setItem(CHAVE_PERFIL, resposta.perfil);
   }
 }
