@@ -1,0 +1,72 @@
+<section class="cadastro-page d-flex justify-content-center align-items-center py-4">
+  <div class="card cadastro-card shadow-3">
+    <div class="card-body p-4">
+      <h3 class="text-center mb-1">Cadastro de empresa</h3>
+      <p class="text-center text-muted small mb-4">
+        Proponha projetos para os alunos. A coordenação confere os dados antes de liberar o acesso.
+      </p>
+
+      <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="nome">Nome da empresa</label>
+          <input id="nome" class="form-control" formControlName="nome" autocomplete="organization"
+                 [class.is-invalid]="invalido('nome')" />
+          <div class="invalid-feedback">Informe o nome (3 a 150 caracteres).</div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <label class="form-label" for="cnpj">CNPJ</label>
+            <input id="cnpj" class="form-control" formControlName="cnpj" inputmode="numeric"
+                   placeholder="00.000.000/0000-00" (input)="formatarCnpj()" [class.is-invalid]="invalido('cnpj')" />
+            <div class="invalid-feedback">CNPJ inválido.</div>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="telefone">Telefone</label>
+            <input id="telefone" class="form-control" formControlName="telefone" inputmode="tel" autocomplete="tel"
+                   placeholder="(45) 99999-9999" (input)="formatarTelefone()"
+                   [class.is-invalid]="invalido('telefone')" />
+            <div class="invalid-feedback">Telefone inválido.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="responsavel">Nome do responsável</label>
+          <input id="responsavel" class="form-control" formControlName="responsavel" autocomplete="name"
+                 [class.is-invalid]="invalido('responsavel')" />
+          <div class="invalid-feedback">Informe o responsável (3 a 150 caracteres).</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="email">E-mail (será o seu login)</label>
+          <input id="email" type="email" class="form-control" formControlName="email" autocomplete="email"
+                 [class.is-invalid]="invalido('email')" />
+          <div class="invalid-feedback">E-mail inválido.</div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6">
+            <label class="form-label" for="senha">Senha</label>
+            <input id="senha" type="password" class="form-control" formControlName="senha" autocomplete="new-password"
+                   [class.is-invalid]="invalido('senha')" />
+            <div class="invalid-feedback">De 8 a 72 caracteres.</div>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="confirmacao">Repita a senha</label>
+            <input id="confirmacao" type="password" class="form-control" formControlName="confirmacao"
+                   autocomplete="new-password" [class.is-invalid]="invalido('confirmacao') || senhasDiferentes" />
+            <div class="invalid-feedback">As senhas não são iguais.</div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100" [disabled]="enviando">
+          {{ enviando ? 'Enviando...' : 'Enviar cadastro' }}
+        </button>
+      </form>
+
+      <p class="text-center small mt-3 mb-0">
+        Já tem cadastro aprovado? <a routerLink="/login">Entrar</a>
+      </p>
+    </div>
+  </div>
+</section>

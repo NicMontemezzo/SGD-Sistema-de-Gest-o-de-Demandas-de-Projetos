@@ -1,0 +1,96 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Solicitações dos grupos</h4>
+  <button type="button" class="btn btn-outline-primary btn-sm" (click)="carregar()">
+    <i class="fas fa-sync-alt me-1" aria-hidden="true"></i>Atualizar
+  </button>
+</div>
+
+@if (carregando) {
+  <p class="text-muted">Carregando...</p>
+} @else {
+  <!-- 1. Pedidos novos: a coordenação confere se a demanda condiz com o que o grupo estuda -->
+  <h6 class="text-uppercase text-muted mt-2 mb-2">
+    Aguardando análise <span class="badge badge-warning ms-1">{{ aguardandoAdmin.length }}</span>
+  </h6>
+  @for (g of aguardandoAdmin; track g.id) {
+    <div class="card shadow-sm mb-3 border-start border-4 border-warning">
+      <div class="card-body">
+        <p class="mb-2 fs-6">
+          <i class="fas fa-bell text-warning me-1" aria-hidden="true"></i>
+          O <strong>{{ g.nome }}</strong>, liderado pelo aluno <strong>{{ g.liderNome }}</strong>, quer a demanda
+          <strong>"{{ g.demandaTitulo }}"</strong> <span class="text-muted">({{ g.empresaNome }})</span>.
+        </p>
+        <p class="mb-1"><small class="text-muted">Integrantes:</small> {{ g.liderNome }} (líder), {{ nomes(g) }}</p>
+        <p class="mb-3"><small class="text-muted">Pedido em {{ g.criadoEm | date: 'dd/MM/yyyy HH:mm' }}</small></p>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-success btn-sm" (click)="aprovar(g)">
+            <i class="fas fa-check me-1" aria-hidden="true"></i>Aprovar e definir prazo
+          </button>
+          <button type="button" class="btn btn-outline-danger btn-sm" (click)="recusarPedido(g)">
+            <i class="fas fa-times me-1" aria-hidden="true"></i>Recusar
+          </button>
+        </div>
+      </div>
+    </div>
+  } @empty {
+    <p class="text-muted mb-4">Nenhum pedido aguardando análise.</p>
+  }
+
+  <!-- 2. Aprovados: aguardando o demandante aceitar dentro do prazo -->
+  <h6 class="text-uppercase text-muted mt-4 mb-2">
+    Aguardando o demandante <span class="badge badge-info ms-1">{{ aguardandoDemandante.length }}</span>
+  </h6>
+  @for (g of aguardandoDemandante; track g.id) {
+    <div class="card shadow-sm mb-3 border-start border-4 border-info">
+      <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+          <p class="mb-2">
+            <strong>{{ g.nome }}</strong> ({{ g.liderNome }}, {{ nomes(g) }})<br />
+            Demanda <strong>"{{ g.demandaTitulo }}"</strong> <span class="text-muted">({{ g.empresaNome }})</span>
+          </p>
+          <div class="text-end">
+            <small class="text-muted d-block">Prazo: {{ g.prazoConfirmacao | date: 'dd/MM/yyyy HH:mm' }}</small>
+            <span class="badge badge-info fs-6"><i class="far fa-clock me-1" aria-hidden="true"></i>{{ restante(g) }}</span>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-2">
+          <button type="button" class="btn btn-success btn-sm" (click)="demandanteAceitou(g)">
+            <i class="fas fa-handshake me-1" aria-hidden="true"></i>Demandante aceitou
+          </button>
+          <button type="button" class="btn btn-outline-danger btn-sm" (click)="demandanteRecusou(g)">
+            Demandante recusou
+          </button>
+        </div>
+      </div>
+    </div>
+  } @empty {
+    <p class="text-muted mb-4">Nenhum grupo aguardando o demandante.</p>
+  }
+
+  <!-- 3. Encerrados -->
+  @if (historico.length > 0) {
+    <h6 class="text-uppercase text-muted mt-4 mb-2">Histórico</h6>
+    <div class="table-responsive bg-white shadow-sm rounded">
+      <table class="table table-sm align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Grupo</th>
+            <th>Líder</th>
+            <th>Demanda</th>
+            <th>Resultado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (g of historico; track g.id) {
+            <tr>
+              <td>{{ g.nome }}</td>
+              <td>{{ g.liderNome }}</td>
+              <td>{{ g.demandaTitulo }}</td>
+              <td><span class="badge" [class]="corStatus(g.status)">{{ rotulos[g.status] }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}

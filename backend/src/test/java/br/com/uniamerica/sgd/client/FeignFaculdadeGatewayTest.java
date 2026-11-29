@@ -1,5 +1,6 @@
 package br.com.uniamerica.sgd.client;
 
+import br.com.uniamerica.sgd.client.FaculdadeFeignClient.FaculdadeAlunoResponse;
 import br.com.uniamerica.sgd.client.FaculdadeFeignClient.FaculdadeLoginRequest;
 import br.com.uniamerica.sgd.client.FaculdadeFeignClient.FaculdadeLoginResponse;
 import br.com.uniamerica.sgd.entity.Perfil;
@@ -18,6 +19,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -126,6 +130,36 @@ class FeignFaculdadeGatewayTest {
                 () -> gateway.autenticar("admin", "senha"));
         assertEquals(FeignFaculdadeGateway.MENSAGEM_INDISPONIVEL, ex.getMessage());
         return ex;
+    }
+
+    @Test
+    void listarAlunos_converteParaPerfilALUNOEIgnoraItensSemLogin() {
+        when(faculdadeFeignClient.listarAlunos()).thenReturn(Arrays.asList(
+                new FaculdadeAlunoResponse("ana", "Ana Souza"),
+                new FaculdadeAlunoResponse(null, "Sem login"),
+                null));
+
+        List<UsuarioFaculdade> alunos = gateway.listarAlunos();
+
+        assertEquals(List.of(new UsuarioFaculdade("ana", "Ana Souza", Perfil.ALUNO)), alunos);
+    }
+
+    @Test
+    void listarAlunos_respostaNula_devolveListaVazia() {
+        when(faculdadeFeignClient.listarAlunos()).thenReturn(null);
+
+        assertTrue(gateway.listarAlunos().isEmpty());
+    }
+
+    @Test
+    void listarAlunos_apiComErro_lancaServicoIndisponivelComCausa() {
+        FeignException erro = erroHttp(500);
+        when(faculdadeFeignClient.listarAlunos()).thenThrow(erro);
+
+        ServicoExternoIndisponivelException ex = assertThrows(ServicoExternoIndisponivelException.class,
+                () -> gateway.listarAlunos());
+        assertEquals(FeignFaculdadeGateway.MENSAGEM_INDISPONIVEL, ex.getMessage());
+        assertSame(erro, ex.getCause());
     }
 
     private static FeignException erroHttp(int status) {

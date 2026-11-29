@@ -6,7 +6,7 @@
       <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
         <mdb-form-control class="mb-4">
           <input mdbInput type="text" id="login" class="form-control" formControlName="login" autocomplete="username" />
-          <label mdbLabel class="form-label" for="login">Login (e-mail ou RA)</label>
+          <label mdbLabel class="form-label" for="login">Login (RA ou e-mail da empresa)</label>
         </mdb-form-control>
         @if (form.controls.login.touched && form.controls.login.invalid) {
           <small class="text-danger d-block mb-3">Informe o login.</small>
@@ -24,6 +24,10 @@
           {{ enviando ? 'Entrando...' : 'Entrar' }}
         </button>
       </form>
+
+      <p class="text-center small mt-3 mb-0">
+        Sua empresa quer propor projetos? <a routerLink="/cadastro">Cadastre-se</a>
+      </p>
     </div>
   </div>
 </section>

@@ -32,11 +32,16 @@ public class JwtUtil {
     }
 
     public String gerarToken(UsuarioFaculdade usuario) {
+        return gerarToken(usuario.login(), usuario.nome(), usuario.perfil());
+    }
+
+    /** Token de quem não vem da API da faculdade (a empresa: o login é o e-mail). */
+    public String gerarToken(String login, String nome, Perfil perfil) {
         Instant agora = Instant.now();
         return Jwts.builder()
-                .subject(usuario.login())
-                .claim(CLAIM_NOME, usuario.nome())
-                .claim(CLAIM_PERFIL, usuario.perfil().name())
+                .subject(login)
+                .claim(CLAIM_NOME, nome)
+                .claim(CLAIM_PERFIL, perfil.name())
                 .issuedAt(Date.from(agora))
                 .expiration(Date.from(agora.plusMillis(expiracaoMs)))
                 .signWith(chave)

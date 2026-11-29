@@ -1,0 +1,57 @@
+<div class="modal-header">
+  <h5 class="modal-title">Aprovar grupo e definir prazo</h5>
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="cancelar()"></button>
+</div>
+
+<form (ngSubmit)="confirmar()">
+  <div class="modal-body">
+    <p class="mb-3">
+      O <strong>{{ grupo.nome }}</strong>, liderado por <strong>{{ grupo.liderNome }}</strong>, fica com a demanda
+      <strong>"{{ grupo.demandaTitulo }}"</strong> se o demandante aceitar dentro do prazo. Se ele recusar ou o
+      prazo terminar, a demanda volta a ficar disponível.
+    </p>
+
+    <label class="form-label">Prazo para o demandante confirmar</label>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <input type="radio" class="btn-check" name="opcao" id="prazo24" value="24h" [(ngModel)]="opcao" />
+      <label class="btn btn-outline-primary" for="prazo24">24 horas</label>
+
+      <input type="radio" class="btn-check" name="opcao" id="prazo48" value="48h" [(ngModel)]="opcao" />
+      <label class="btn btn-outline-primary" for="prazo48">48 horas</label>
+
+      <input type="radio" class="btn-check" name="opcao" id="prazoPers" value="personalizado" [(ngModel)]="opcao" />
+      <label class="btn btn-outline-primary" for="prazoPers">Personalizado</label>
+    </div>
+
+    @if (opcao === 'personalizado') {
+      <div class="row g-2 mb-3">
+        <div class="col-5">
+          <input type="number" class="form-control" name="quantidade" min="1" [(ngModel)]="quantidade"
+                 [class.is-invalid]="!valido" aria-label="Quantidade" />
+        </div>
+        <div class="col-7">
+          <select class="form-select" name="unidade" [(ngModel)]="unidade" aria-label="Unidade">
+            <option value="minutos">minutos</option>
+            <option value="horas">horas</option>
+            <option value="dias">dias</option>
+          </select>
+        </div>
+        @if (!valido) {
+          <div class="col-12"><small class="text-danger">O prazo deve ser de 1 minuto a 30 dias.</small></div>
+        }
+      </div>
+    }
+
+    @if (valido) {
+      <div class="note note-info mb-0">
+        <i class="far fa-clock me-1" aria-hidden="true"></i>
+        O prazo vence em <strong>{{ venceEm | date: 'dd/MM/yyyy HH:mm' }}</strong>.
+      </div>
+    }
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="cancelar()">Cancelar</button>
+    <button type="submit" class="btn btn-success" [disabled]="!valido">Aprovar grupo</button>
+  </div>
+</form>

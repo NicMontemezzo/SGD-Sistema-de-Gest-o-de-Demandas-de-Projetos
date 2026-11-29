@@ -1,0 +1,2 @@
+# Estes arquivos rodam no Linux da AWS: mantém a quebra de linha do Linux (LF) mesmo em quem clona no Windows.
+* text eol=lf

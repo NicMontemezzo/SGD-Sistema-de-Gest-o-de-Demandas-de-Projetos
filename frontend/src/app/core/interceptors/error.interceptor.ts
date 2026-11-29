@@ -16,6 +16,11 @@ export const SILENCIAR_ERRO = new HttpContextToken<boolean>(() => false);
 
 const ROTA_LOGIN = '/login';
 const MENSAGEM_PADRAO = 'Não foi possível concluir a operação.';
+/** Mensagem genérica do 403 no back-end (GlobalExceptionHandler.MENSAGEM_ACESSO_NEGADO). */
+const MENSAGEM_ACESSO_NEGADO_API = 'Acesso negado';
+
+/** Já está mandando para o login: os outros 401 que chegarem juntos não repetem o aviso. */
+let encerrandoSessao = false;
 
 /** Mostra todo erro HTTP da API com o NotificacaoService e relança o erro para quem chamou. */
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
@@ -25,21 +30,35 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((erro: unknown) => {
-      if (erro instanceof HttpErrorResponse && !req.context.get(SILENCIAR_ERRO)) {
-        tratar(erro, req.url, notificacao, router, auth);
+      if (erro instanceof HttpErrorResponse) {
+        // 401 fora do login = sessão acabou: trata mesmo nas consultas silenciosas,
+        // senão a tela continua parecendo logada e os cliques não fazem nada
+        const sessaoEncerrada = erro.status === 401 && !ehRequisicaoDeLogin(req.url);
+        if (sessaoEncerrada) {
+          encerrarSessao(notificacao, router, auth);
+        } else if (!req.context.get(SILENCIAR_ERRO)) {
+          tratar(erro, notificacao);
+        }
       }
       return throwError(() => erro);
     })
   );
 };
 
-function tratar(
-  erro: HttpErrorResponse,
-  url: string,
-  notificacao: NotificacaoService,
-  router: Router,
-  auth: AuthService
-): void {
+function encerrarSessao(notificacao: NotificacaoService, router: Router, auth: AuthService): void {
+  if (encerrandoSessao || router.url.startsWith(ROTA_LOGIN)) {
+    return;
+  }
+  encerrandoSessao = true;
+  const retorno = router.url;
+  auth.logout();
+  notificacao.aviso('Sua sessão expirou. Faça login novamente.', 'Sessão encerrada');
+  router
+    .navigate([ROTA_LOGIN], { queryParams: { retorno } })
+    .finally(() => (encerrandoSessao = false));
+}
+
+function tratar(erro: HttpErrorResponse, notificacao: NotificacaoService): void {
   const corpo = lerCorpo(erro);
   const mensagem = corpo?.message || MENSAGEM_PADRAO;
 
@@ -51,19 +70,17 @@ function tratar(
       notificacao.erro(mensagem, corpo?.details ?? [], 'Dados inválidos');
       break;
     case 401:
-      if (ehRequisicaoDeLogin(url)) {
-        notificacao.erro(mensagem, [], 'Falha no login');
-      } else if (auth.token()) {
-        // Token expirado ou recusado: apaga a sessão e volta ao login uma vez só.
-        // Se várias requisições derem 401 juntas, as seguintes já não acham token e não repetem o aviso.
-        const retorno = router.url;
-        auth.logout();
-        notificacao.aviso('Sua sessão expirou. Faça login novamente.', 'Sessão encerrada');
-        router.navigate([ROTA_LOGIN], { queryParams: { retorno } });
-      }
+      // só chega aqui o 401 do próprio login (os outros são tratados em encerrarSessao)
+      notificacao.erro(mensagem, [], 'Falha no login');
       break;
     case 403:
-      notificacao.aviso('Você não tem permissão para realizar esta ação.', 'Acesso negado');
+      // empresa em análise, reprovada ou desativada: o back-end explica o motivo; o resto é falta de permissão
+      notificacao.aviso(
+        corpo?.message && corpo.message !== MENSAGEM_ACESSO_NEGADO_API
+          ? corpo.message
+          : 'Você não tem permissão para realizar esta ação.',
+        'Acesso negado'
+      );
       break;
     case 404:
       notificacao.aviso(mensagem, 'Não encontrado');

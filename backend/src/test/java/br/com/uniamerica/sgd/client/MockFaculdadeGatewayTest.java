@@ -80,6 +80,14 @@ class MockFaculdadeGatewayTest {
     }
 
     @Test
+    void listarAlunos_devolveSoPerfilALUNO() {
+        List<UsuarioFaculdade> alunos = gateway.listarAlunos();
+
+        assertEquals(List.of("aluno", "semsenha", "senhanula"), alunos.stream().map(UsuarioFaculdade::login).toList());
+        assertTrue(alunos.stream().allMatch(aluno -> aluno.perfil() == Perfil.ALUNO));
+    }
+
+    @Test
     void properties_comListaNula_viraListaVazia() {
         assertTrue(new MockFaculdadeProperties(null).usuarios().isEmpty());
     }
