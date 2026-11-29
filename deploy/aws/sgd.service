@@ -1,0 +1,19 @@
+# Serviço do back-end na EC2: sobe sozinho quando a instância liga e reinicia se cair.
+# Vai para /etc/systemd/system/sgd.service. Depois: systemctl daemon-reload && systemctl enable --now sgd
+[Unit]
+Description=SGD - back-end Spring Boot
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+User=ubuntu
+# o back lê o .env desta pasta (senhas do banco, JWT, usuários do mock)
+WorkingDirectory=/home/ubuntu/sgd
+# 512 MB de heap: a t2.micro/t3.micro tem 1 GB e também roda o PostgreSQL e o Apache
+ExecStart=/usr/bin/java -Xmx512m -jar /home/ubuntu/sgd/sgd.jar
+Restart=on-failure
+RestartSec=10
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target
