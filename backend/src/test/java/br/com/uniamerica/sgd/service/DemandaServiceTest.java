@@ -5,6 +5,7 @@ import br.com.uniamerica.sgd.dto.DemandaResponse;
 import br.com.uniamerica.sgd.entity.Demanda;
 import br.com.uniamerica.sgd.entity.Empresa;
 import br.com.uniamerica.sgd.entity.SituacaoDemanda;
+import br.com.uniamerica.sgd.entity.StatusEmpresa;
 import br.com.uniamerica.sgd.exception.ConflitoException;
 import br.com.uniamerica.sgd.exception.RecursoNaoEncontradoException;
 import br.com.uniamerica.sgd.exception.RegraNegocioException;
@@ -263,5 +264,46 @@ class DemandaServiceTest {
 
         assertEquals("Novo título", resposta.titulo());
         assertEquals(SituacaoDemanda.EM_ANALISE, resposta.situacao());
+    }
+
+    // ---------- empresa precisa estar aprovada / a EMPRESA só vê as próprias ----------
+
+    @Test
+    void naoDeveCriarDemandaParaEmpresaNaoAprovada() {
+        Empresa pendente = empresa();
+        pendente.setStatus(StatusEmpresa.PENDENTE);
+        when(empresaRepository.findById(1L)).thenReturn(Optional.of(pendente));
+
+        RegraNegocioException ex = assertThrows(RegraNegocioException.class,
+                () -> demandaService.criar(request(1L, null)));
+        assertEquals(DemandaService.MENSAGEM_EMPRESA_NAO_APROVADA, ex.getMessage());
+        verify(demandaRepository, never()).save(any());
+    }
+
+    @Test
+    void naoDeveTrocarDemandaParaEmpresaNaoAprovada() {
+        Demanda existente = demandaExistente(SituacaoDemanda.DISPONIVEL);
+        Empresa desativada = new Empresa();
+        desativada.setId(2L);
+        desativada.setNome("Globex");
+        desativada.setStatus(StatusEmpresa.DESATIVADA);
+        when(demandaRepository.findById(10L)).thenReturn(Optional.of(existente));
+        when(empresaRepository.findById(2L)).thenReturn(Optional.of(desativada));
+
+        assertThrows(RegraNegocioException.class, () -> demandaService.atualizar(10L, request(2L, 0L)));
+    }
+
+    @Test
+    void deveBuscarDemandaDaPropriaEmpresa() {
+        when(demandaRepository.findById(10L)).thenReturn(Optional.of(demandaExistente(SituacaoDemanda.DISPONIVEL)));
+
+        assertEquals(10L, demandaService.buscarPorId(10L, 1L).id());
+    }
+
+    @Test
+    void demandaDeOutraEmpresa_respondeComoInexistente() {
+        when(demandaRepository.findById(10L)).thenReturn(Optional.of(demandaExistente(SituacaoDemanda.DISPONIVEL)));
+
+        assertThrows(RecursoNaoEncontradoException.class, () -> demandaService.buscarPorId(10L, 2L));
     }
 }

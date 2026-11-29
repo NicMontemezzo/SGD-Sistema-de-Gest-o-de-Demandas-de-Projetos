@@ -320,6 +320,55 @@ class GrupoServiceTest {
         assertThrows(RegraNegocioException.class, () -> grupoService.confirmar(5L));
     }
 
+    // ---------- resposta da própria EMPRESA ----------
+
+    @Test
+    void listarDaEmpresa_soOsPedidosQueAEmpresaPodeVer() {
+        Grupo g = grupo(StatusGrupo.AGUARDANDO_DEMANDANTE, SituacaoDemanda.RESERVADA);
+        when(grupoRepository.findByDemandaEmpresaIdAndStatusInOrderByCriadoEmDesc(1L, List.of(
+                StatusGrupo.AGUARDANDO_DEMANDANTE, StatusGrupo.CONFIRMADO,
+                StatusGrupo.RECUSADO_DEMANDANTE, StatusGrupo.EXPIRADO))).thenReturn(List.of(g));
+
+        List<GrupoResponse> lista = grupoService.listarDaEmpresa(1L);
+
+        assertEquals(List.of(5L), lista.stream().map(GrupoResponse::id).toList());
+    }
+
+    @Test
+    void confirmar_pelaEmpresaDona_atribuiADemanda() {
+        Grupo g = grupo(StatusGrupo.AGUARDANDO_DEMANDANTE, SituacaoDemanda.RESERVADA);
+        g.setPrazoConfirmacao(AGORA.plusSeconds(60));
+        when(grupoRepository.findById(5L)).thenReturn(Optional.of(g));
+
+        assertEquals(StatusGrupo.CONFIRMADO, grupoService.confirmar(5L, 1L).status());
+    }
+
+    @Test
+    void confirmar_pedidoDeOutraEmpresa_respondeComoInexistente() {
+        when(grupoRepository.findById(5L))
+                .thenReturn(Optional.of(grupo(StatusGrupo.AGUARDANDO_DEMANDANTE, SituacaoDemanda.RESERVADA)));
+
+        assertThrows(RecursoNaoEncontradoException.class, () -> grupoService.confirmar(5L, 2L));
+    }
+
+    @Test
+    void recusar_pelaEmpresaDepoisDaAprovacao_devolveADemanda() {
+        Grupo g = grupo(StatusGrupo.AGUARDANDO_DEMANDANTE, SituacaoDemanda.RESERVADA);
+        when(grupoRepository.findById(5L)).thenReturn(Optional.of(g));
+
+        assertEquals(StatusGrupo.RECUSADO_DEMANDANTE, grupoService.recusar(5L, 1L).status());
+        assertEquals(SituacaoDemanda.DISPONIVEL, g.getDemanda().getSituacao());
+    }
+
+    @Test
+    void recusar_pelaEmpresaAntesDaCoordenacao_lancaRegraNegocio() {
+        Grupo g = grupo(StatusGrupo.AGUARDANDO_ADMIN, SituacaoDemanda.EM_ANALISE);
+        when(grupoRepository.findById(5L)).thenReturn(Optional.of(g));
+
+        assertThrows(RegraNegocioException.class, () -> grupoService.recusar(5L, 1L));
+        assertEquals(StatusGrupo.AGUARDANDO_ADMIN, g.getStatus());
+    }
+
     // ---------- recusar ----------
 
     @Test
