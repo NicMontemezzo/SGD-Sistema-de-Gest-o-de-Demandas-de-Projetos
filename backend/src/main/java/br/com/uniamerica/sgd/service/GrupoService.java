@@ -35,7 +35,8 @@ import java.util.stream.Collectors;
 
 /**
  * Fluxo de escolha de demanda pelos alunos:
- * o líder escolhe uma demanda e monta o grupo; o ADMIN avalia e dá um prazo; o demandante aceita ou não.
+ * o líder escolhe uma demanda e monta o grupo; o ADMIN avalia e dá um prazo; o demandante aceita ou não
+ * (a própria EMPRESA pela tela dela, ou o ADMIN registrando a resposta).
  */
 @Slf4j
 @Service
@@ -44,6 +45,11 @@ public class GrupoService {
 
     static final String MENSAGEM_DEMANDA_INDISPONIVEL = "Esta demanda já foi escolhida por outro grupo";
     static final String MENSAGEM_LIDER_EM_GRUPO = "Você já está em um grupo com uma demanda escolhida";
+
+    /** A empresa não vê os pedidos que a coordenação ainda não aprovou nem os que ela recusou. */
+    private static final List<StatusGrupo> VISIVEIS_PARA_EMPRESA = List.of(
+            StatusGrupo.AGUARDANDO_DEMANDANTE, StatusGrupo.CONFIRMADO,
+            StatusGrupo.RECUSADO_DEMANDANTE, StatusGrupo.EXPIRADO);
 
     private final GrupoRepository grupoRepository;
     private final DemandaRepository demandaRepository;
@@ -142,10 +148,29 @@ public class GrupoService {
         return GrupoResponse.from(grupo);
     }
 
+    /**
+     * Pedidos que a empresa enxerga: só os que a coordenação já aprovou (aguardando a resposta dela)
+     * e os que ela já respondeu ou deixou vencer.
+     */
+    @Transactional(readOnly = true)
+    public List<GrupoResponse> listarDaEmpresa(Long empresaId) {
+        return grupoRepository.findByDemandaEmpresaIdAndStatusInOrderByCriadoEmDesc(empresaId, VISIVEIS_PARA_EMPRESA)
+                .stream().map(GrupoResponse::from).toList();
+    }
+
     /** O demandante aceitou dentro do prazo: a demanda fica com o grupo. */
     @Transactional
     public GrupoResponse confirmar(Long id) {
-        Grupo grupo = buscar(id);
+        return confirmar(id, null);
+    }
+
+    /**
+     * Com {@code empresaId}, é a própria EMPRESA respondendo: só vale para os pedidos das demandas dela
+     * (os de outra empresa respondem 404). Sem ele, é o ADMIN registrando a resposta do demandante.
+     */
+    @Transactional
+    public GrupoResponse confirmar(Long id, Long empresaId) {
+        Grupo grupo = buscar(id, empresaId);
         exigirStatus(grupo, StatusGrupo.AGUARDANDO_DEMANDANTE, "Este pedido não está aguardando o demandante");
         if (!agora().isBefore(grupo.getPrazoConfirmacao())) {
             throw new RegraNegocioException("O prazo para o demandante aceitar já terminou");
@@ -164,7 +189,16 @@ public class GrupoService {
      */
     @Transactional
     public GrupoResponse recusar(Long id) {
-        Grupo grupo = buscar(id);
+        return recusar(id, null);
+    }
+
+    /** A EMPRESA ({@code empresaId} preenchido) só recusa depois que a coordenação aprovou o grupo. */
+    @Transactional
+    public GrupoResponse recusar(Long id, Long empresaId) {
+        Grupo grupo = buscar(id, empresaId);
+        if (empresaId != null) {
+            exigirStatus(grupo, StatusGrupo.AGUARDANDO_DEMANDANTE, "Este pedido não está aguardando a sua resposta");
+        }
         StatusGrupo novo = switch (grupo.getStatus()) {
             case AGUARDANDO_ADMIN -> StatusGrupo.RECUSADO_ADMIN;
             case AGUARDANDO_DEMANDANTE -> StatusGrupo.RECUSADO_DEMANDANTE;
@@ -195,7 +229,12 @@ public class GrupoService {
     }
 
     private Grupo buscar(Long id) {
+        return buscar(id, null);
+    }
+
+    private Grupo buscar(Long id, Long somenteDaEmpresa) {
         return grupoRepository.findById(id)
+                .filter(g -> somenteDaEmpresa == null || somenteDaEmpresa.equals(g.getDemanda().getEmpresa().getId()))
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido de grupo não encontrado: " + id));
     }
 

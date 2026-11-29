@@ -5,6 +5,7 @@ import br.com.uniamerica.sgd.dto.AprovacaoGrupoRequest;
 import br.com.uniamerica.sgd.dto.GrupoRequest;
 import br.com.uniamerica.sgd.dto.GrupoResponse;
 import br.com.uniamerica.sgd.entity.StatusGrupo;
+import br.com.uniamerica.sgd.service.EmpresaService;
 import br.com.uniamerica.sgd.service.GrupoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ import java.util.List;
 public class GrupoController {
 
     private final GrupoService grupoService;
+    private final EmpresaService empresaService;
 
     /** Colegas que o líder pode escolher. */
     @GetMapping("/alunos")
@@ -61,17 +63,24 @@ public class GrupoController {
         return ResponseEntity.ok(grupoService.aprovar(id, request.prazoMinutos()));
     }
 
-    /** O demandante aceitou o grupo. */
-    @PatchMapping("/grupos/{id}/confirmar")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<GrupoResponse> confirmar(@PathVariable Long id) {
-        return ResponseEntity.ok(grupoService.confirmar(id));
+    /** Pedidos pelas demandas da empresa logada (já aprovados pela coordenação). */
+    @GetMapping("/grupos/empresa")
+    @PreAuthorize("hasRole('EMPRESA')")
+    public ResponseEntity<List<GrupoResponse>> listarDaEmpresa(Authentication auth) {
+        return ResponseEntity.ok(grupoService.listarDaEmpresa(empresaService.idSeForEmpresa(auth)));
     }
 
-    /** Recusa do ADMIN (antes de aprovar) ou do demandante (depois de aprovar). */
+    /** O demandante aceitou o grupo: pela própria EMPRESA ou registrado pelo ADMIN. */
+    @PatchMapping("/grupos/{id}/confirmar")
+    @PreAuthorize("hasAnyRole('ADMIN', 'EMPRESA')")
+    public ResponseEntity<GrupoResponse> confirmar(@PathVariable Long id, Authentication auth) {
+        return ResponseEntity.ok(grupoService.confirmar(id, empresaService.idSeForEmpresa(auth)));
+    }
+
+    /** Recusa do ADMIN (antes ou depois de aprovar) ou da EMPRESA (depois que a coordenação aprovou). */
     @PatchMapping("/grupos/{id}/recusar")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<GrupoResponse> recusar(@PathVariable Long id) {
-        return ResponseEntity.ok(grupoService.recusar(id));
+    @PreAuthorize("hasAnyRole('ADMIN', 'EMPRESA')")
+    public ResponseEntity<GrupoResponse> recusar(@PathVariable Long id, Authentication auth) {
+        return ResponseEntity.ok(grupoService.recusar(id, empresaService.idSeForEmpresa(auth)));
     }
 }

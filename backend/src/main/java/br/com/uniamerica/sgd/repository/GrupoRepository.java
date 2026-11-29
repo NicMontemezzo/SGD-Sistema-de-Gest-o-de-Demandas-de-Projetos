@@ -33,5 +33,9 @@ public interface GrupoRepository extends JpaRepository<Grupo, Long> {
     @EntityGraph(attributePaths = {"demanda", "demanda.empresa"})
     List<Grupo> findByStatusInOrderByCriadoEmAsc(Collection<StatusGrupo> status);
 
+    /** Pedidos pelas demandas de uma empresa (tela da EMPRESA), do mais recente para o mais antigo. */
+    @EntityGraph(attributePaths = {"demanda", "demanda.empresa"})
+    List<Grupo> findByDemandaEmpresaIdAndStatusInOrderByCriadoEmDesc(Long empresaId, Collection<StatusGrupo> status);
+
     List<Grupo> findByStatusAndPrazoConfirmacaoBefore(StatusGrupo status, Instant agora);
 }
