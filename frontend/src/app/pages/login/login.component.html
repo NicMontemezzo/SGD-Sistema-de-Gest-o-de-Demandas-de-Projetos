@@ -1,7 +1,9 @@
-<section class="login-page d-flex justify-content-center align-items-center">
+<section class="tela-uni d-flex flex-column justify-content-center align-items-center py-4">
+  <img src="img/logo-uniamerica-branco.png" alt="UniAmérica" class="tela-uni-logo" />
   <div class="card login-card shadow-3">
     <div class="card-body p-4">
-      <h3 class="text-center mb-4">SGD — Entrar</h3>
+      <h3 class="text-center mb-1">SGD — Entrar</h3>
+      <p class="text-center text-muted small mb-4">Sistema de Gestão de Demandas</p>
 
       <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
         <mdb-form-control class="mb-4">
@@ -20,7 +22,7 @@
           <small class="text-danger d-block mb-3">Informe a senha.</small>
         }
 
-        <button type="submit" class="btn btn-primary w-100" [disabled]="enviando">
+        <button type="submit" class="btn btn-uni w-100" [disabled]="enviando">
           {{ enviando ? 'Entrando...' : 'Entrar' }}
         </button>
       </form>

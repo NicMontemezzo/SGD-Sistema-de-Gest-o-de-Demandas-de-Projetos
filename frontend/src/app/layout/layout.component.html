@@ -1,7 +1,8 @@
-<nav class="navbar navbar-expand navbar-dark bg-primary shadow-2">
+<nav class="navbar navbar-expand navbar-dark navbar-uni shadow-2">
   <div class="container">
-    <a class="navbar-brand fw-bold" routerLink="/demandas">
-      <i class="fas fa-briefcase me-2" aria-hidden="true"></i>SGD
+    <a class="navbar-brand d-flex align-items-center" routerLink="/demandas">
+      <img src="img/logo-uniamerica-branco.png" alt="UniAmérica" class="logo-uni" />
+      <span class="marca-sgd ms-3 ps-3">SGD</span>
     </a>
 
     <ul class="navbar-nav me-auto">
@@ -50,7 +51,7 @@
             <ul class="list-group list-group-flush">
               @for (g of pendentes; track g.id) {
                 <li class="list-group-item list-group-item-action small" role="button" (click)="abrirSolicitacoes()">
-                  <i class="fas fa-users text-primary me-1" aria-hidden="true"></i>{{ mensagem(g) }}
+                  <i class="fas fa-users text-success me-1" aria-hidden="true"></i>{{ mensagem(g) }}
                 </li>
               } @empty {
                 <li class="list-group-item small text-muted">Nenhuma solicitação pendente.</li>
@@ -68,7 +69,7 @@
       <!-- no celular só o botão Sair: o nome ocupa espaço demais -->
       <span class="navbar-text text-white me-3 d-none d-md-inline">
         <i class="fas fa-user-circle me-1" aria-hidden="true"></i>{{ nome }}
-        <span class="badge badge-light ms-1">{{ perfil }}</span>
+        <span class="badge badge-perfil ms-1">{{ perfil }}</span>
       </span>
     }
 
