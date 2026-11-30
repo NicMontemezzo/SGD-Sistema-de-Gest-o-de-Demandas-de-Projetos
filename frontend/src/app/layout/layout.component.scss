@@ -3,6 +3,56 @@
   min-height: 100vh;
 }
 
+// barra no grafite do site da UniAmérica, com o link ativo sublinhado em verde
+.navbar-uni {
+  background-color: var(--uni-preto);
+  border-bottom: 3px solid var(--uni-verde);
+}
+
+.logo-uni {
+  height: 30px;
+  width: auto;
+}
+
+.marca-sgd {
+  font-family: var(--uni-fonte-titulo);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--uni-verde);
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.navbar-uni .nav-link {
+  position: relative;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+
+  &:hover {
+    color: var(--uni-verde);
+  }
+
+  &.active {
+    color: #fff;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0.5rem;
+      right: 0.5rem;
+      bottom: 0;
+      height: 3px;
+      border-radius: 2px;
+      background-color: var(--uni-verde);
+    }
+  }
+}
+
+.badge-perfil {
+  background-color: var(--uni-verde);
+  color: var(--uni-preto);
+}
+
 // em tela estreita os links quebram de linha em vez de empurrar a página para o lado
 .navbar .container,
 .navbar-nav {

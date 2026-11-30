@@ -1,4 +1,5 @@
-<section class="cadastro-page d-flex justify-content-center align-items-center py-4">
+<section class="tela-uni d-flex flex-column justify-content-center align-items-center py-4">
+  <img src="img/logo-uniamerica-branco.png" alt="UniAmérica" class="tela-uni-logo" />
   <div class="card cadastro-card shadow-3">
     <div class="card-body p-4">
       <h3 class="text-center mb-1">Cadastro de empresa</h3>
@@ -59,7 +60,7 @@
           </div>
         </div>
 
-        <button type="submit" class="btn btn-primary w-100" [disabled]="enviando">
+        <button type="submit" class="btn btn-uni w-100" [disabled]="enviando">
           {{ enviando ? 'Enviando...' : 'Enviar cadastro' }}
         </button>
       </form>
