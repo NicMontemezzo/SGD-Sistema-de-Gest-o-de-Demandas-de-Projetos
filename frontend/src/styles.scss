@@ -1,6 +1,156 @@
+/*
+ * Identidade visual da UniAmérica (https://uniamerica.br/):
+ * grafite quase preto como cor principal e verde neon como destaque.
+ * As fontes do site (Aprova Sans e Vanguard CF) são comerciais; usamos Roboto, que o próprio site também carrega,
+ * e Barlow Condensed no lugar da Vanguard nos títulos.
+ */
+
+// Cores do site (tema Vuetify deles: primary, secondary e accent)
+$uni-grafite: #232228;
+$uni-preto: #191a1a;
+$uni-verde: #00e88f;
+$uni-verde-escuro: #00b870;
+$uni-cinza: #707a84;
+
+// Sobrescreve o tema do MDB antes de importá-lo (as variáveis do MDB usam !default)
+$primary: $uni-grafite;
+$secondary: $uni-cinza;
+$dark: $uni-preto;
+$link-color: $uni-grafite;
+$font-family-roboto: 'Roboto', sans-serif;
+
 /* MDB-Angular (Bootstrap + componentes MDB) */
 @import 'mdb-angular-ui-kit/assets/scss/mdb.scss';
 
+:root {
+  --uni-grafite: #{$uni-grafite};
+  --uni-preto: #{$uni-preto};
+  --uni-verde: #{$uni-verde};
+  --uni-verde-escuro: #{$uni-verde-escuro};
+  --uni-cinza: #{$uni-cinza};
+  --uni-fonte-titulo: 'Barlow Condensed', 'Roboto', sans-serif;
+}
+
 body {
-  background-color: #f5f5f5;
+  background-color: #f4f5f6;
+  color: $uni-grafite;
+}
+
+// Títulos no estilo "alto e condensado" do site
+h1,
+h2,
+h3,
+h4,
+.h1,
+.h2,
+.h3,
+.h4,
+h5,
+.h5,
+.titulo-uni {
+  font-family: var(--uni-fonte-titulo);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+// Faixa verde embaixo do título das páginas, como os destaques do site
+.titulo-uni::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 4px;
+  margin-top: 0.35rem;
+  border-radius: 2px;
+  background-color: var(--uni-verde);
+}
+
+a {
+  text-decoration-color: var(--uni-verde);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: $uni-verde-escuro;
+}
+
+// Botão de destaque (o "Inscreva-se já" do site): verde com texto escuro
+.btn-uni {
+  --mdb-btn-bg: #{$uni-verde};
+  --mdb-btn-color: #{$uni-preto};
+  --mdb-btn-hover-bg: #{$uni-verde-escuro};
+  --mdb-btn-hover-color: #{$uni-preto};
+  --mdb-btn-focus-bg: #{$uni-verde-escuro};
+  --mdb-btn-focus-color: #{$uni-preto};
+  --mdb-btn-active-bg: #{$uni-verde-escuro};
+  --mdb-btn-active-color: #{$uni-preto};
+  --mdb-btn-box-shadow: 0 4px 9px -4px rgba(0, 232, 143, 0.55);
+  --mdb-btn-hover-box-shadow: 0 8px 9px -4px rgba(0, 232, 143, 0.35), 0 4px 18px 0 rgba(0, 232, 143, 0.25);
+  --mdb-btn-focus-box-shadow: var(--mdb-btn-hover-box-shadow);
+  --mdb-btn-active-box-shadow: var(--mdb-btn-hover-box-shadow);
+  background-color: var(--mdb-btn-bg);
+  color: var(--mdb-btn-color);
+  font-weight: 700;
+
+  &:disabled {
+    background-color: var(--mdb-btn-bg);
+    color: var(--mdb-btn-color);
+  }
+}
+
+.text-uni-verde {
+  color: var(--uni-verde) !important;
+}
+
+// Campos com foco verde
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--uni-verde-escuro);
+  box-shadow: inset 0 0 0 1px var(--uni-verde-escuro);
+}
+
+.form-outline .form-control:focus ~ .form-label {
+  color: $uni-grafite;
+}
+
+.form-outline .form-control:focus ~ .form-notch .form-notch-leading,
+.form-outline .form-control:focus ~ .form-notch .form-notch-middle,
+.form-outline .form-control:focus ~ .form-notch .form-notch-trailing {
+  border-color: var(--uni-verde-escuro);
+}
+
+.form-check-input:checked {
+  background-color: $uni-grafite;
+  border-color: $uni-grafite;
+}
+
+// Cards com a mesma borda arredondada e sombra leve do site
+.card {
+  border-radius: 0.75rem;
+}
+
+.table > thead {
+  font-weight: 500;
+  border-bottom: 2px solid var(--uni-verde);
+}
+
+// Telas de fora do sistema (login, cadastro): fundo grafite com detalhes em verde, como o site
+.tela-uni {
+  min-height: 100vh;
+  padding-inline: 16px;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(0, 232, 143, 0.18) 0, transparent 40%),
+    radial-gradient(circle at 10% 90%, rgba(0, 232, 143, 0.1) 0, transparent 35%),
+    linear-gradient(160deg, #{$uni-grafite} 0%, #{$uni-preto} 100%);
+}
+
+.tela-uni-logo {
+  display: block;
+  width: 220px;
+  max-width: 70vw;
+  height: auto;
+  margin: 0 auto 1.5rem;
+}
+
+.tela-uni .card {
+  border-top: 4px solid var(--uni-verde);
 }

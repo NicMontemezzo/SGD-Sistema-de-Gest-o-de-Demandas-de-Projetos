@@ -4,8 +4,8 @@ import Swal from 'sweetalert2';
 /** Mensagens para o usuário com SweetAlert2. Use sempre este service, nunca o Swal direto. */
 @Injectable({ providedIn: 'root' })
 export class NotificacaoService {
-  private readonly corConfirmar = '#3b71ca';
-  private readonly corCancelar = '#9fa6b2';
+  private readonly corConfirmar = '#232228';
+  private readonly corCancelar = '#707a84';
   private readonly corPerigo = '#dc4c64';
 
   /** Toast discreto no canto da tela, que some sozinho. */
