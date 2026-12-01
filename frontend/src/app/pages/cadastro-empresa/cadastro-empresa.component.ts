@@ -26,7 +26,7 @@ export function mascararTelefone(valor: string): string {
   return `(${d.slice(0, 2)}) ${fim}`;
 }
 
-/** Mesma conta dos dígitos verificadores que o back-end faz (@CNPJ). */
+/** Mesma conta do @CNPJ do back-end. */
 export function cnpjValido(valor: string): boolean {
   const d = valor.replace(/\D/g, '');
   if (d.length !== 14 || /^(\d)\1+$/.test(d)) {
@@ -51,7 +51,7 @@ function validarCnpj(control: AbstractControl): ValidationErrors | null {
   return !control.value || cnpjValido(control.value) ? null : { cnpj: true };
 }
 
-/** Página pública: a empresa se cadastra e espera a coordenação aprovar para poder entrar. */
+/** Cadastro público da empresa. */
 @Component({
   selector: 'app-cadastro-empresa',
   standalone: true,
@@ -113,7 +113,7 @@ export class CadastroEmpresaComponent {
         );
         this.router.navigate(['/login']);
       },
-      // 400 (campos) e 409 (CNPJ ou e-mail já cadastrados) já aparecem pelo errorInterceptor
+      // 400 e 409 já avisados pelo errorInterceptor
       error: () => (this.enviando = false)
     });
   }

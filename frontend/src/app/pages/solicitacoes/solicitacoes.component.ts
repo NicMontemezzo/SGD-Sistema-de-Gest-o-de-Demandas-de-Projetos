@@ -7,7 +7,7 @@ import { GrupoService } from '../../core/services/grupo.service';
 import { NotificacaoService } from '../../core/services/notificacao.service';
 import { Grupo, ROTULOS_STATUS_GRUPO, StatusGrupo } from '../../models/grupo.model';
 
-/** Tela do ADMIN: pedidos dos grupos pelas demandas (analisar, dar prazo, registrar a resposta do demandante). */
+/** ADMIN: pedidos dos grupos. */
 @Component({
   selector: 'app-solicitacoes',
   standalone: true,
@@ -42,9 +42,9 @@ export class SolicitacoesComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.carregar();
-    // relógio da contagem regressiva do prazo
+    // contagem regressiva
     this.assinaturas.add(interval(1000).subscribe(() => (this.agora = Date.now())));
-    // pedido novo detectado pelo layout, ou prazo vencido no servidor: recarrega sozinho
+    // recarrega com pedido novo ou prazo vencido
     this.assinaturas.add(this.grupoService.pendentes$.pipe(skip(1)).subscribe(() => this.carregar(true)));
     this.assinaturas.add(interval(15000).subscribe(() => this.carregar(true)));
   }
@@ -67,7 +67,7 @@ export class SolicitacoesComponent implements OnInit, OnDestroy {
     return grupo.membros.map(m => m.nome).join(', ');
   }
 
-  /** Tempo que falta para o prazo do demandante vencer, ex.: "23 h 59 min" ou "45 s". */
+  /** Tempo restante do prazo. */
   restante(grupo: Grupo): string {
     const ms = grupo.prazoConfirmacao ? new Date(grupo.prazoConfirmacao).getTime() - this.agora : 0;
     if (ms <= 0) {

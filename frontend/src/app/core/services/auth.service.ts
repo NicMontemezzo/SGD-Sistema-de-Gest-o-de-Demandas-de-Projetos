@@ -12,10 +12,7 @@ const CHAVE_PERFIL = 'sgd.perfil';
 export class AuthService {
   private readonly http = inject(HttpClient);
 
-  /**
-   * A sessão fica no sessionStorage, que é separado por aba. Com o localStorage (dividido entre as abas),
-   * entrar ou sair numa aba trocava o usuário das outras: o ADMIN ficava sem token e os cliques dele davam 401.
-   */
+  /** sessionStorage: um login por aba. */
   private readonly sessao = sessionStorage;
 
   login(request: LoginRequest): Observable<LoginResponse> {
@@ -42,7 +39,7 @@ export class AuthService {
     return this.sessao.getItem(CHAVE_PERFIL) as Perfil | null;
   }
 
-  /** Há token e ele ainda não expirou. Token vencido é apagado na hora. */
+  /** Há token e não expirou. */
   autenticado(): boolean {
     const token = this.token();
     if (!token) {
@@ -63,10 +60,7 @@ export class AuthService {
     return this.perfil() === 'EMPRESA';
   }
 
-  /**
-   * Lê o campo "exp" (segundos) do payload do JWT. Só serve para a tela saber se a sessão acabou:
-   * quem valida a assinatura de verdade é o back-end. Token ilegível conta como expirado.
-   */
+  /** Lê o exp do JWT (só para a tela). */
   private expirado(token: string): boolean {
     try {
       const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');

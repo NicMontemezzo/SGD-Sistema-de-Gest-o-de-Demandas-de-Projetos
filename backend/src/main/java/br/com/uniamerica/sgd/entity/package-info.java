@@ -1,4 +1,2 @@
-/**
- * Entidades JPA e enums do domínio (Empresa, Demanda, SituacaoDemanda, Perfil).
- */
+/** Entidades JPA e enums. */
 package br.com.uniamerica.sgd.entity;

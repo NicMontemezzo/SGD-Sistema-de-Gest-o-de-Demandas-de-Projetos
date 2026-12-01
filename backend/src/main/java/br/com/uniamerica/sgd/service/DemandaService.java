@@ -77,7 +77,7 @@ public class DemandaService {
             throw new RegraNegocioException("Demanda encerrada não pode ser editada");
         }
 
-        // RN-04: a edição precisa dizer qual versão leu; versão diferente da atual = outra pessoa salvou antes
+        // RN-04: versão obrigatória e igual à atual
         if (request.versao() == null) {
             throw new RegraNegocioException("A versão da demanda é obrigatória na edição");
         }
@@ -86,20 +86,18 @@ public class DemandaService {
         }
 
         Empresa empresa = buscarEmpresa(request.empresaId());
-        // trocar a demanda de empresa só para uma aprovada; manter a mesma empresa sempre pode
+        // trocar de empresa: só para uma aprovada
         if (!empresa.getId().equals(demanda.getEmpresa().getId())) {
             exigirEmpresaAprovada(empresa);
         }
 
-        // RN-02: o novo título não pode repetir o de outra demanda da mesma empresa
+        // RN-02
         if (demandaRepository.existsByTituloIgnoreCaseAndEmpresaIdAndIdNot(request.titulo(), request.empresaId(), id)) {
             log.warn("Título '{}' repetido na empresa {}", request.titulo(), request.empresaId());
             throw new ConflitoException(MENSAGEM_TITULO_REPETIDO);
         }
 
-        // EM_ANALISE, RESERVADA e ATRIBUIDA só mudam pelo fluxo de grupos (GrupoService).
-        // Exceção: a demanda em andamento (ATRIBUIDA) pode ser ENCERRADA quando o projeto termina;
-        // o grupo continua CONFIRMADO, então os alunos seguem sem poder pegar outra demanda.
+        // situações de grupo não mudam pelo formulário, exceto ATRIBUIDA → ENCERRADA
         boolean mudouSituacao = request.situacao() != null && request.situacao() != demanda.getSituacao();
         boolean encerrandoProjeto = demanda.getSituacao() == SituacaoDemanda.ATRIBUIDA
                 && request.situacao() == SituacaoDemanda.ENCERRADA;
@@ -114,10 +112,7 @@ public class DemandaService {
         }
 
         Demanda salva = demandaRepository.save(demanda);
-        // RN-04: grava agora (e não só no fim da transação) para o @Version já ter sido incrementado
-        // e a resposta devolver a versão nova; sem isso o front recebia a versão antiga e a próxima
-        // edição dava 409 sem ninguém ter mexido. Se outra edição gravou antes, o flush lança
-        // ObjectOptimisticLockingFailureException, que o GlobalExceptionHandler responde com 409.
+        // RN-04: flush para devolver a versão nova (409 se outra edição gravou antes)
         demandaRepository.flush();
         log.info("Demanda {} atualizada para a versão {}", salva.getId(), salva.getVersao());
         return DemandaResponse.from(salva);
@@ -135,7 +130,7 @@ public class DemandaService {
         return buscarPorId(id, null);
     }
 
-    /** Com {@code somenteDaEmpresa}, a demanda de outra empresa responde como inexistente (404). */
+    /** Com somenteDaEmpresa, demanda de outra empresa dá 404. */
     @Transactional(readOnly = true)
     public DemandaResponse buscarPorId(Long id, Long somenteDaEmpresa) {
         log.info("Buscando demanda {}", id);
@@ -154,7 +149,7 @@ public class DemandaService {
         log.info("Demanda {} excluída", id);
     }
 
-    // cada filtro só entra na consulta se foi informado
+    // só os filtros informados
     private Specification<Demanda> filtrar(String titulo, SituacaoDemanda situacao, Long empresaId) {
         return (root, query, cb) -> {
             List<Predicate> predicados = new ArrayList<>();

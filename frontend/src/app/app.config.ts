@@ -13,7 +13,7 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideAnimations(),
-    // MdbModalService não é "providedIn: root": sem isto, abrir a tela de demandas dá NullInjectorError
+    // MdbModalService não é providedIn root
     importProvidersFrom(MdbModalModule),
     provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor]))
   ]

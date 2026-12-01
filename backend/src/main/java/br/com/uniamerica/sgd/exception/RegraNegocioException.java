@@ -1,8 +1,6 @@
 package br.com.uniamerica.sgd.exception;
 
-/**
- * Violação de regra de negócio (ex.: editar demanda ENCERRADA). Responde 400.
- */
+/** 400: regra de negócio violada. */
 public class RegraNegocioException extends RuntimeException {
 
     public RegraNegocioException(String message) {

@@ -12,10 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-/**
- * 401 no formato {@link ErrorResponse} quando a requisição chega sem token ou com token inválido.
- * Registrar no SecurityConfig: {@code .exceptionHandling(e -> e.authenticationEntryPoint(entryPoint))}.
- */
+/** 401 em JSON (sem token ou token inválido). */
 @Slf4j
 @Component
 @RequiredArgsConstructor

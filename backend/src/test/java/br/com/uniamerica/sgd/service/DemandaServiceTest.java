@@ -35,7 +35,7 @@ class DemandaServiceTest {
     private DemandaService demandaService;
 
     private Empresa empresa() {
-        Empresa e = new Empresa();          // ajuste se a Empresa do Integrante 3 não tiver construtor/setters
+        Empresa e = new Empresa();
         e.setId(1L);
         e.setNome("Acme");
         return e;
@@ -174,7 +174,7 @@ class DemandaServiceTest {
                 () -> demandaService.atualizar(10L, request(99L, 0L)));
     }
 
-    // ---------- situações do fluxo de grupos (EM_ANALISE, RESERVADA, ATRIBUIDA) ----------
+    // ---------- situações do fluxo de grupos ----------
 
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.EnumSource(value = SituacaoDemanda.class,
@@ -266,7 +266,7 @@ class DemandaServiceTest {
         assertEquals(SituacaoDemanda.EM_ANALISE, resposta.situacao());
     }
 
-    // ---------- empresa precisa estar aprovada / a EMPRESA só vê as próprias ----------
+    // ---------- empresa aprovada / filtro da EMPRESA ----------
 
     @Test
     void naoDeveCriarDemandaParaEmpresaNaoAprovada() {

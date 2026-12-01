@@ -6,7 +6,7 @@
   </button>
 </div>
 
-<!-- Aluno: situação do pedido do seu grupo -->
+<!-- Aluno: pedido do grupo -->
 <ng-container *ngIf="ehAluno">
   <div class="card shadow-sm mb-3" *ngIf="meuGrupo as g; else semGrupo"
        [class.border-start]="true" [class.border-4]="true"
@@ -45,7 +45,7 @@
   </ng-template>
 </ng-container>
 
-<!-- Empresa: só as próprias demandas; a resposta aos grupos fica em outra tela -->
+<!-- Empresa: só as próprias demandas -->
 <div class="note note-info mb-3" *ngIf="ehEmpresa">
   Estas são as demandas da sua empresa. Quando a coordenação aprovar um grupo de alunos para uma delas,
   ele aparece em <a routerLink="/pedidos">Pedidos dos grupos</a> para você aceitar ou recusar.
@@ -91,7 +91,7 @@
         <td>{{ d.empresaNome }}</td>
         <td>{{ d.tecnologias || '—' }}</td>
         <td class="text-nowrap">
-          <!-- só a disponível fica verde; escolhida por um grupo ou encerrada fica cinza -->
+          <!-- verde só a disponível -->
           <span class="badge"
                 [class.badge-success]="d.situacao === 'DISPONIVEL'"
                 [class.badge-secondary]="d.situacao !== 'DISPONIVEL'">

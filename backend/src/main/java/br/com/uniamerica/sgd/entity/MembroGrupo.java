@@ -6,7 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** Aluno escolhido pelo líder para o grupo (o líder não entra nesta lista). */
+/** Colega escolhido pelo líder. */
 @Embeddable
 @Getter
 @NoArgsConstructor

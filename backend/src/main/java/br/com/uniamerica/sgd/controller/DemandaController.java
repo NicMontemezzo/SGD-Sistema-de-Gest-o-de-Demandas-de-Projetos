@@ -25,7 +25,7 @@ public class DemandaController {
     private final DemandaService demandaService;
     private final EmpresaService empresaService;
 
-    /** A EMPRESA só vê as próprias demandas: o filtro de empresa vem do token, não do parâmetro. */
+    /** EMPRESA: o filtro de empresa vem do token. */
     @GetMapping
     public ResponseEntity<Page<DemandaResponse>> listar(
             @RequestParam(required = false) String titulo,

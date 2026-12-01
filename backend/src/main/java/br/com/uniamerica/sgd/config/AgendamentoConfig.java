@@ -6,10 +6,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 import java.time.Clock;
 
-/**
- * Liga as tarefas agendadas (expiração do prazo dos grupos) e fornece o relógio do sistema.
- * O {@link Clock} é um bean para os testes poderem usar um horário fixo.
- */
+/** Liga o @Scheduled e fornece o relógio (fixo nos testes). */
 @Configuration
 @EnableScheduling
 public class AgendamentoConfig {

@@ -12,10 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
-/**
- * Escreve um {@link ErrorResponse} direto na resposta HTTP, para os erros que acontecem
- * nos filtros do Spring Security, antes de chegar ao {@link GlobalExceptionHandler}.
- */
+/** Escreve o ErrorResponse nos filtros de segurança. */
 @Component
 @RequiredArgsConstructor
 public class ErrorResponseWriter {

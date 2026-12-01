@@ -6,10 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import br.com.uniamerica.sgd.entity.Perfil;
 
-/**
- * Usuários do mock da API da faculdade, definidos em application-mock.yml.
- * As senhas vêm de variáveis de ambiente, nunca do código.
- */
+/** Usuários do mock (senhas vêm do .env). */
 @ConfigurationProperties(prefix = "sgd.mock")
 public record MockFaculdadeProperties(List<Usuario> usuarios) {
 

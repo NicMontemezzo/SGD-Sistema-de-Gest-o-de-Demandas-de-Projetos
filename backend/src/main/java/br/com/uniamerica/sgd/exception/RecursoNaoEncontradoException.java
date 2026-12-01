@@ -1,8 +1,6 @@
 package br.com.uniamerica.sgd.exception;
 
-/**
- * Recurso inexistente (ex.: demanda ou empresa com id que não existe). Responde 404.
- */
+/** 404: recurso inexistente. */
 public class RecursoNaoEncontradoException extends RuntimeException {
 
     public RecursoNaoEncontradoException(String message) {

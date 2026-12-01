@@ -13,7 +13,7 @@ import java.util.List;
 
 public interface GrupoRepository extends JpaRepository<Grupo, Long> {
 
-    /** Logins de todos os alunos (líderes e membros) que estão em algum grupo com um destes status. */
+    /** Logins (líderes e membros) dos grupos com estes status. */
     @Query("""
             select g.liderLogin from Grupo g where g.status in :status
             union
@@ -21,7 +21,7 @@ public interface GrupoRepository extends JpaRepository<Grupo, Long> {
             """)
     List<String> findLoginsEmGrupos(@Param("status") Collection<StatusGrupo> status);
 
-    /** Grupos em que o aluno é líder ou membro, do mais recente para o mais antigo. */
+    /** Grupos do aluno, mais recentes primeiro. */
     @EntityGraph(attributePaths = {"demanda", "demanda.empresa"})
     @Query("""
             select distinct g from Grupo g left join g.membros m
@@ -33,7 +33,7 @@ public interface GrupoRepository extends JpaRepository<Grupo, Long> {
     @EntityGraph(attributePaths = {"demanda", "demanda.empresa"})
     List<Grupo> findByStatusInOrderByCriadoEmAsc(Collection<StatusGrupo> status);
 
-    /** Pedidos pelas demandas de uma empresa (tela da EMPRESA), do mais recente para o mais antigo. */
+    /** Pedidos das demandas de uma empresa. */
     @EntityGraph(attributePaths = {"demanda", "demanda.empresa"})
     List<Grupo> findByDemandaEmpresaIdAndStatusInOrderByCriadoEmDesc(Long empresaId, Collection<StatusGrupo> status);
 

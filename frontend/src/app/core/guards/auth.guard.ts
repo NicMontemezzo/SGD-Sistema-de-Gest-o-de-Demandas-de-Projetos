@@ -12,7 +12,7 @@ export const authGuard: CanActivateFn = () => {
   return router.createUrlTree(['/login']);
 };
 
-/** Tela de um perfil só: sem login vai para o login; com outro perfil volta para as demandas. */
+/** Guard por perfil: sem login → login; outro perfil → demandas. */
 export function perfilGuard(perfil: Perfil): CanActivateFn {
   return () => {
     const auth = inject(AuthService);

@@ -26,7 +26,7 @@ public class Empresa {
     @Column(nullable = false, unique = true, length = 18)
     private String cnpj;
 
-    // ---- cadastro pelo site (perfil EMPRESA); vazios nas empresas criadas antes dele ----
+    // cadastro pelo site (perfil EMPRESA)
 
     @Column(length = 150)
     private String responsavel;
@@ -38,7 +38,7 @@ public class Empresa {
     @Column(length = 20)
     private String telefone;
 
-    /** Senha em BCrypt; nunca vai em resposta da API. */
+    /** Hash BCrypt. */
     @Column(name = "senha_hash", length = 100)
     private String senhaHash;
 
@@ -58,11 +58,11 @@ public class Empresa {
     @Column(name = "avaliada_em")
     private Instant avaliadaEm;
 
-    // a coluna já existia na V1; evita que duas pessoas da coordenação avaliem a mesma empresa ao mesmo tempo
+    // evita duas avaliações ao mesmo tempo
     @Version
     private Long versao;
 
-    // Lazy e fora do EmpresaResponse: a lista de demandas nunca vai na resposta da API
+    // lazy; não vai na resposta da API
     @OneToMany(mappedBy = "empresa")
     private List<Demanda> demandas = new ArrayList<>();
 }

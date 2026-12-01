@@ -35,10 +35,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/**
- * Perfil EMPRESA de ponta a ponta: cadastro público → coordenação aprova → login com JWT de verdade →
- * a empresa vê só as próprias demandas e responde os pedidos dos grupos.
- */
+/** Perfil EMPRESA de ponta a ponta, com JWT de verdade. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
@@ -67,7 +64,7 @@ class EmpresaCadastroIT {
     void limpar() {
         grupoRepository.deleteAll();
         demandaRepository.deleteAll();
-        // só as empresas deste teste: as da V2 ficam para os outros ITs
+        // só as empresas deste teste
         empresaRepository.findAll().stream()
                 .filter(e -> e.getEmail() != null && e.getEmail().endsWith(DOMINIO))
                 .forEach(empresaRepository::delete);
@@ -257,7 +254,7 @@ class EmpresaCadastroIT {
         String tokenA = token(emailA);
         String tokenB = token(emailB);
 
-        // mesmo pedindo outra empresa no filtro, a EMPRESA só recebe as próprias
+        // a EMPRESA só recebe as próprias, mesmo filtrando outra
         mockMvc.perform(comToken(get("/api/demandas").param("empresaId", String.valueOf(empresaB)), tokenA))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1))
@@ -272,7 +269,7 @@ class EmpresaCadastroIT {
                 .andExpect(status().isForbidden());
         mockMvc.perform(comToken(get("/api/grupos"), tokenA)).andExpect(status().isForbidden());
 
-        // aluno pede a demanda da empresa A; enquanto a coordenação não aprova, a empresa não vê o pedido
+        // pedido ainda não aprovado: a empresa não vê
         String pedido = objectMapper.writeValueAsString(
                 Map.of("demandaId", demandaA, "nome", "Grupo Alfa", "membros", List.of("ana")));
         JsonNode grupo = objectMapper.readTree(mockMvc.perform(post("/api/grupos").with(ALUNO)

@@ -7,10 +7,7 @@ import org.springframework.context.annotation.Bean;
 import feign.Request;
 import feign.Retryer;
 
-/**
- * Configuração exclusiva do {@link FaculdadeFeignClient}.
- * Sem {@code @Configuration} de propósito, para não valer para outros clients Feign.
- */
+/** Timeouts só deste client (sem @Configuration de propósito). */
 public class FaculdadeFeignConfig {
 
     private static final long CONNECT_TIMEOUT_SEGUNDOS = 3;

@@ -6,7 +6,7 @@ import { Aluno } from '../../models/grupo.model';
 import { AuthService } from '../../core/services/auth.service';
 import { GrupoService } from '../../core/services/grupo.service';
 
-/** Modal do aluno: escolhe a demanda, vira líder e seleciona os colegas do grupo. */
+/** Modal do aluno: nome do grupo e colegas. */
 @Component({
   selector: 'app-grupo-form',
   standalone: true,
@@ -18,7 +18,7 @@ export class GrupoFormComponent implements OnInit {
   private readonly auth = inject(AuthService);
   readonly modalRef = inject<MdbModalRef<GrupoFormComponent>>(MdbModalRef);
 
-  // preenchido pelo modalService.open(GrupoFormComponent, { data: { demanda } })
+  // vem do data do modalService
   demanda!: Demanda;
 
   readonly maximoColegas = 4;
@@ -73,7 +73,7 @@ export class GrupoFormComponent implements OnInit {
       .criar({ demandaId: this.demanda.id, nome: this.nomeGrupo.trim(), membros: [...this.selecionados] })
       .subscribe({
         next: grupo => this.modalRef.close(grupo),
-        // 409 (demanda já escolhida, colega em outro grupo) já é avisado pelo errorInterceptor
+        // 409 já avisado pelo errorInterceptor
         error: () => (this.enviando = false)
       });
   }

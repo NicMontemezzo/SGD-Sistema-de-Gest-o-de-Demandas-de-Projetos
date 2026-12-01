@@ -1,8 +1,6 @@
 package br.com.uniamerica.sgd.exception;
 
-/**
- * Login ou senha inválidos na API da faculdade. Responde 401.
- */
+/** 401: login ou senha inválidos. */
 public class CredenciaisInvalidasException extends RuntimeException {
 
     public CredenciaisInvalidasException(String message) {

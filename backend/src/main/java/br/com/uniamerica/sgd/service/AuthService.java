@@ -17,10 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
-/**
- * Login híbrido: primeiro procura uma empresa cadastrada no SGD pelo e-mail; se não achar,
- * pergunta à API da faculdade (ADMIN e ALUNO).
- */
+/** Login híbrido: empresa pelo e-mail; senão, API da faculdade. */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -54,7 +51,7 @@ public class AuthService {
             log.warn("Senha errada para a empresa {}", empresa.getId());
             throw new CredenciaisInvalidasException(MENSAGEM_CREDENCIAIS_INVALIDAS);
         }
-        // só depois de a senha conferir: quem não sabe a senha não descobre a situação do cadastro
+        // status só depois de a senha conferir
         empresaService.exigirAprovada(empresa);
 
         String token = jwtUtil.gerarToken(empresa.getEmail(), empresa.getNome(), Perfil.EMPRESA);

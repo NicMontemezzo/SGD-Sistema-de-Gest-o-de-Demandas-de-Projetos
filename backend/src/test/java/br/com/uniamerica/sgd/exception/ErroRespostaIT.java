@@ -22,10 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Confere, de ponta a ponta, que todo erro da API sai no formato {@link ErrorResponse}
- * com o status certo e sem stack trace.
- */
+/** Todo erro sai como ErrorResponse, sem stack trace. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)

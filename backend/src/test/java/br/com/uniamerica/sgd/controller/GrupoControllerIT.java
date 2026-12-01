@@ -32,13 +32,13 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** Fluxo completo: aluno escolhe a demanda e monta o grupo, ADMIN avalia e dá prazo, demandante responde. */
+/** Fluxo de grupos de ponta a ponta. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 @TestPropertySource(properties = {
         "sgd.jwt.secret=segredo-de-teste-com-pelo-menos-32-bytes",
-        // o agendamento fica parado: o teste chama a expiração na hora certa
+        // agendamento parado: o teste chama a expiração
         "sgd.grupos.verificacao-prazo-ms=3600000"
 })
 class GrupoControllerIT {
@@ -223,7 +223,7 @@ class GrupoControllerIT {
         assertEquals(SituacaoDemanda.ENCERRADA, situacaoDaDemanda());
         assertEquals(StatusGrupo.CONFIRMADO, grupoRepository.findById(id).orElseThrow().getStatus());
 
-        // projeto concluído: os alunos continuam sem poder pegar outra demanda
+        // projeto concluído: alunos continuam presos
         Demanda outra = new Demanda();
         outra.setTitulo("Outra demanda");
         outra.setDescricao("Descrição");

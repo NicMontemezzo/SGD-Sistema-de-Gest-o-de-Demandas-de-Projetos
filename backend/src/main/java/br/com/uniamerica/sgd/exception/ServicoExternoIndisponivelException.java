@@ -1,8 +1,6 @@
 package br.com.uniamerica.sgd.exception;
 
-/**
- * API da faculdade fora do ar ou respondendo com erro. Responde 503.
- */
+/** 503: API da faculdade indisponível. */
 public class ServicoExternoIndisponivelException extends RuntimeException {
 
     public ServicoExternoIndisponivelException(String message) {

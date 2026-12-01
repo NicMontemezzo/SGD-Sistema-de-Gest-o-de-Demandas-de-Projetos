@@ -10,17 +10,17 @@ export class EmpresaService {
   private readonly http = inject(HttpClient);
   private readonly api = `${environment.apiUrl}/empresas`;
 
-  /** Só as aprovadas (formulário e filtro de demandas). */
+  /** Só as aprovadas. */
   listar(): Observable<Empresa[]> {
     return this.http.get<Empresa[]>(this.api);
   }
 
-  /** Cadastro público: a empresa fica aguardando a coordenação. */
+  /** Cadastro público. */
   cadastrar(dados: CadastroEmpresaRequest): Observable<EmpresaDetalhe> {
     return this.http.post<EmpresaDetalhe>(`${this.api}/cadastro`, dados);
   }
 
-  /** Cadastros para a coordenação (ADMIN); sem status, todos. */
+  /** Cadastros por status (ADMIN). */
   listarCadastros(status: StatusEmpresa[] = [], silencioso = false): Observable<EmpresaDetalhe[]> {
     let params = new HttpParams();
     status.forEach(s => (params = params.append('status', s)));
@@ -30,7 +30,7 @@ export class EmpresaService {
     });
   }
 
-  /** Aprova o cadastro ou reativa a empresa. */
+  /** Aprova ou reativa. */
   aprovar(id: number): Observable<EmpresaDetalhe> {
     return this.http.patch<EmpresaDetalhe>(`${this.api}/${id}/aprovar`, {});
   }

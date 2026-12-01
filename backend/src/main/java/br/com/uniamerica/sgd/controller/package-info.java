@@ -1,4 +1,2 @@
-/**
- * Controllers REST (AuthController, EmpresaController, DemandaController).
- */
+/** Controllers REST. */
 package br.com.uniamerica.sgd.controller;

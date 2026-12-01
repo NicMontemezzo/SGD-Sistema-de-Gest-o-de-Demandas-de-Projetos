@@ -1,4 +1,2 @@
-/**
- * JWT e Spring Security (JwtUtil, JwtAuthFilter).
- */
+/** JWT e Spring Security. */
 package br.com.uniamerica.sgd.security;

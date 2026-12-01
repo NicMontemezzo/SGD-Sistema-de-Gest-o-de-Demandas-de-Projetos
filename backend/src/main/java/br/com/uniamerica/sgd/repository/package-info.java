@@ -1,4 +1,2 @@
-/**
- * Repositórios Spring Data JPA (EmpresaRepository, DemandaRepository).
- */
+/** Repositórios Spring Data JPA. */
 package br.com.uniamerica.sgd.repository;

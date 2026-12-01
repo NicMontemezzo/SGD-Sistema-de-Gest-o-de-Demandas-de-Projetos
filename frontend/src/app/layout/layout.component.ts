@@ -21,11 +21,7 @@ const NOMES_PERFIL: Record<Perfil, string> = {
   EMPRESA: 'Empresa'
 };
 
-/**
- * Navbar (MDB) com o usuário logado e o botão Sair. As páginas abrem no <router-outlet>.
- * Para o ADMIN, consulta de tempos em tempos os pedidos novos dos grupos (sino e aviso) e os cadastros de empresa
- * pendentes (contador no menu). Para a EMPRESA, conta os grupos aguardando a resposta dela.
- */
+/** Navbar por perfil, com sino e contadores. */
 @Component({
   selector: 'app-layout',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
@@ -39,7 +35,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
   private readonly empresaService = inject(EmpresaService);
   private readonly assinaturas = new Subscription();
 
-  // nome e perfil gravados pelo auth.service no login
+  // gravados no login
   readonly nome = this.auth.nome() ?? '';
   readonly ehAdmin = this.auth.isAdmin();
   readonly ehEmpresa = this.auth.isEmpresa();

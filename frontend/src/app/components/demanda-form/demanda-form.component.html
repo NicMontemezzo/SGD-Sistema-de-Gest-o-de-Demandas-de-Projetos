@@ -34,14 +34,14 @@
       <div class="invalid-feedback" *ngIf="invalido('empresaId')">Selecione a empresa.</div>
     </div>
 
-    <!-- EM_ANALISE e RESERVADA mudam só pela tela de Solicitações -->
+    <!-- EM_ANALISE e RESERVADA: só pelas Solicitações -->
     <div class="mb-3" *ngIf="editando && situacaoDeGrupo && !emAndamento">
       <label class="form-label">Situação</label>
       <input class="form-control" [value]="rotuloSituacao" disabled />
       <div class="form-text">Esta demanda está com um grupo. A situação muda pela tela de Solicitações.</div>
     </div>
 
-    <!-- Em andamento (ATRIBUIDA): a única mudança possível é encerrar quando o projeto terminar -->
+    <!-- Em andamento: só pode encerrar -->
     <div class="mb-3" *ngIf="editando && emAndamento">
       <label class="form-label" for="situacaoAndamento">Situação</label>
       <select id="situacaoAndamento" class="form-select" formControlName="situacao">

@@ -10,13 +10,13 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 public interface DemandaRepository extends JpaRepository<Demanda, Long>, JpaSpecificationExecutor<Demanda> {
 
-    // RN-02: "Sistema X" e "sistema x" contam como o mesmo título
+    // RN-02, sem diferenciar maiúsculas
     boolean existsByTituloIgnoreCaseAndEmpresaId(String titulo, Long empresaId);
 
-    // mesma verificação na edição, ignorando a própria demanda
+    // na edição, ignora a própria demanda
     boolean existsByTituloIgnoreCaseAndEmpresaIdAndIdNot(String titulo, Long empresaId, Long id);
 
-    // traz a empresa junto na mesma consulta, evitando uma consulta extra por demanda da página
+    // traz a empresa junto (evita N+1)
     @Override
     @EntityGraph(attributePaths = "empresa")
     Page<Demanda> findAll(Specification<Demanda> spec, Pageable pageable);

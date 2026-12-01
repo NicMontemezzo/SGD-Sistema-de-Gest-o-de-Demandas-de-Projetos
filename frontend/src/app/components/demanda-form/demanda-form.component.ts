@@ -20,7 +20,7 @@ export class DemandaFormComponent implements OnInit {
   private readonly empresaService = inject(EmpresaService);
   readonly modalRef = inject<MdbModalRef<DemandaFormComponent>>(MdbModalRef);
 
-  // preenchido pelo modalService.open(DemandaFormComponent, { data: { demanda } })
+  // vem do data do modalService
   demanda: Demanda | null = null;
 
   empresas: Empresa[] = [];
@@ -43,7 +43,7 @@ export class DemandaFormComponent implements OnInit {
     return !!this.demanda && controladaPorGrupo(this.demanda.situacao);
   }
 
-  /** Demanda em andamento (o demandante aceitou o grupo): o ADMIN só pode encerrá-la quando o projeto terminar. */
+  /** Em andamento: o ADMIN só pode encerrar. */
   get emAndamento(): boolean {
     return this.demanda?.situacao === 'ATRIBUIDA';
   }
@@ -98,9 +98,7 @@ export class DemandaFormComponent implements OnInit {
 
     chamada.subscribe({
       next: salva => this.modalRef.close(salva),
-      // A mensagem do erro (400 com os campos, 409 título repetido ou versão desatualizada...)
-      // já aparece pelo errorInterceptor. O modal fica aberto para corrigir, exceto se a demanda
-      // foi excluída por outra pessoa (404): aí não há o que salvar.
+      // o errorInterceptor já mostra o erro; 404 fecha o modal
       error: (e: HttpErrorResponse) => {
         this.salvando = false;
         if (e.status === 404 && this.editando) {

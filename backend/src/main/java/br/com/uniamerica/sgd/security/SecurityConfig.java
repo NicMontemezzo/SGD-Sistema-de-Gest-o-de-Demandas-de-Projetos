@@ -36,17 +36,15 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         return http
-                // CSRF desligado de propósito (Sonar java:S4502 revisado e aceito): o ataque depende de o navegador
-                // enviar sozinho um cookie de sessão, e esta API é stateless, sem cookie: o JWT vai no cabeçalho
-                // Authorization, que o navegador nunca envia automaticamente para outro site.
+                // CSRF desligado: API stateless, token no cabeçalho (Sonar S4502 aceito)
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/login").permitAll()
-                        // a empresa se cadastra antes de ter login
+                        // cadastro de empresa é público
                         .requestMatchers(HttpMethod.POST, "/api/empresas/cadastro").permitAll()
-                        // página de erro interna do Spring Boot: sem isso, um erro inesperado vira 401
+                        // página de erro do Spring (senão vira 401)
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/demandas/**").hasRole("ADMIN")
@@ -62,7 +60,7 @@ public class SecurityConfig {
                 .build();
     }
 
-    /** Senhas das empresas (as de ADMIN e ALUNO ficam na API da faculdade). */
+    /** Senhas das empresas. */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();

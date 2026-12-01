@@ -44,7 +44,7 @@ class DemandaControllerIT {
     void limpar() {
         demandaRepository.deleteAll();
         empresaRepository.deleteAll();
-        empresa = new Empresa();                // ajuste aos campos obrigatórios da Empresa (Integrante 3)
+        empresa = new Empresa();
         empresa.setNome("Acme");
         empresa.setCnpj("12345678000195");
         empresa = empresaRepository.save(empresa);
