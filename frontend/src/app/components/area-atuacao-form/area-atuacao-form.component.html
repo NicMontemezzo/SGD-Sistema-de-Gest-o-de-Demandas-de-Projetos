@@ -1,0 +1,28 @@
+<div class="modal-header">
+  <h5 class="modal-title">{{ editando ? 'Editar área de atuação' : 'Nova área de atuação' }}</h5>
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="cancelar()"></button>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="salvar()">
+  <div class="modal-body">
+    <div class="mb-3">
+      <label class="form-label" for="nome">Nome *</label>
+      <input id="nome" class="form-control" formControlName="nome" [class.is-invalid]="invalido('nome')" />
+      <div class="invalid-feedback" *ngIf="invalido('nome')">Obrigatório, até 100 caracteres.</div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="descricao">Descrição</label>
+      <textarea id="descricao" rows="4" class="form-control" formControlName="descricao"
+                [class.is-invalid]="invalido('descricao')"></textarea>
+      <div class="invalid-feedback" *ngIf="invalido('descricao')">Até 500 caracteres.</div>
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="cancelar()">Cancelar</button>
+    <button type="submit" class="btn btn-primary" [disabled]="salvando">
+      {{ salvando ? 'Salvando...' : 'Salvar' }}
+    </button>
+  </div>
+</form>
