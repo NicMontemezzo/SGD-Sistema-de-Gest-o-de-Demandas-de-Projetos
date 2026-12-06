@@ -1,5 +1,6 @@
 package br.com.uniamerica.sgd.controller;
 
+import br.com.uniamerica.sgd.DemandaTestData;
 import br.com.uniamerica.sgd.TestcontainersConfiguration;
 import br.com.uniamerica.sgd.entity.Demanda;
 import br.com.uniamerica.sgd.entity.Empresa;
@@ -213,9 +214,9 @@ class GrupoControllerIT {
         mockMvc.perform(patch("/api/grupos/" + id + "/confirmar").with(ADMIN)).andExpect(status().isOk());
 
         Demanda atual = demandaRepository.findById(demanda.getId()).orElseThrow();
-        String body = objectMapper.writeValueAsString(Map.of(
+        String body = objectMapper.writeValueAsString(DemandaTestData.formularioCompleto(Map.of(
                 "titulo", atual.getTitulo(), "descricao", atual.getDescricao(),
-                "empresaId", atual.getEmpresa().getId(), "situacao", "ENCERRADA", "versao", atual.getVersao()));
+                "empresaId", atual.getEmpresa().getId(), "situacao", "ENCERRADA", "versao", atual.getVersao())));
         mockMvc.perform(put("/api/demandas/" + demanda.getId()).with(ADMIN)
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk())

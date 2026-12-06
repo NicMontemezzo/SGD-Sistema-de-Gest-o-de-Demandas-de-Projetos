@@ -1,5 +1,6 @@
 package br.com.uniamerica.sgd.controller;
 
+import br.com.uniamerica.sgd.DemandaTestData;
 import br.com.uniamerica.sgd.TestcontainersConfiguration;
 import br.com.uniamerica.sgd.entity.Empresa;
 import br.com.uniamerica.sgd.entity.StatusEmpresa;
@@ -111,8 +112,8 @@ class EmpresaCadastroIT {
     }
 
     private long criarDemanda(long empresaId, String titulo) throws Exception {
-        Map<String, Object> dados = Map.of("titulo", titulo, "descricao", "Descrição da demanda",
-                "empresaId", empresaId);
+        Map<String, Object> dados = DemandaTestData.formularioCompleto(Map.of("titulo", titulo,
+                "descricao", "Descrição da demanda", "empresaId", empresaId));
         String json = mockMvc.perform(post("/api/demandas").with(ADMIN).contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dados)))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
@@ -236,12 +237,57 @@ class EmpresaCadastroIT {
         long id = objectMapper.readTree(json).get("id").asLong();
 
         mockMvc.perform(post("/api/demandas").with(ADMIN).contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                Map.of("titulo", "Sistema novo", "descricao", "Descrição", "empresaId", id))))
-                .andExpect(status().isBadRequest());
+                        .content(objectMapper.writeValueAsString(DemandaTestData.formularioCompleto(
+                                Map.of("titulo", "Sistema novo", "descricao", "Descrição", "empresaId", id)))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("A empresa não está aprovada pela coordenação"));
     }
 
     // ---------- o que a empresa faz depois de entrar ----------
+
+    @Test
+    void empresaAprovada_criaDemandaQueEntraNaListaComONomeDela() throws Exception {
+        String emailA = "a" + DOMINIO;
+        long empresaA = cadastrarEAprovar(emailA, CNPJ_A);
+        long empresaB = cadastrarEAprovar("b" + DOMINIO, CNPJ_B);
+        String tokenA = token(emailA);
+
+        // tenta criar para a empresa B e já encerrada: vale a empresa do token, e a demanda entra disponível
+        String corpo = objectMapper.writeValueAsString(DemandaTestData.formularioCompleto(Map.of(
+                "titulo", "Sistema pedido pela empresa", "descricao", "Problema da empresa A",
+                "empresaId", empresaB, "situacao", "ENCERRADA")));
+        long id = objectMapper.readTree(mockMvc.perform(comToken(post("/api/demandas"), tokenA)
+                        .contentType(MediaType.APPLICATION_JSON).content(corpo))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.empresaId").value(empresaA))
+                .andExpect(jsonPath("$.situacao").value("DISPONIVEL"))
+                .andExpect(jsonPath("$.criadaPelaEmpresa").value(true))
+                .andExpect(jsonPath("$.cidade").value("Foz do Iguaçu"))
+                .andExpect(jsonPath("$.cursos.length()").value(2))
+                .andReturn().getResponse().getContentAsString()).get("id").asLong();
+
+        // a coordenação e os alunos já veem a demanda na lista, com a empresa que a criou
+        mockMvc.perform(get("/api/demandas").with(ALUNO).param("situacao", "DISPONIVEL"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[?(@.id == " + id + ")].empresaNome").value(hasItem("Empresa " + emailA)));
+
+        // editar e excluir continua só com a coordenação
+        mockMvc.perform(comToken(delete("/api/demandas/" + id), tokenA)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void empresaDesativadaDepoisDoLogin_naoCriaDemanda() throws Exception {
+        String email = "a" + DOMINIO;
+        long empresa = cadastrarEAprovar(email, CNPJ_A);
+        String tokenA = token(email);
+        motivo("desativar", empresa, "Encerrou a parceria").andExpect(status().isOk());
+
+        mockMvc.perform(comToken(post("/api/demandas"), tokenA).contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(DemandaTestData.formularioCompleto(
+                                Map.of("titulo", "Sistema novo", "descricao", "Descrição")))))
+                .andExpect(status().isForbidden());
+        assertEquals(0, demandaRepository.count());
+    }
 
     @Test
     void empresa_veSoAsPropriasDemandas_eRespondeOsPedidosDosGrupos() throws Exception {
@@ -262,11 +308,7 @@ class EmpresaCadastroIT {
         mockMvc.perform(comToken(get("/api/demandas/" + demandaB), tokenA)).andExpect(status().isNotFound());
         mockMvc.perform(comToken(get("/api/demandas/" + demandaA), tokenA)).andExpect(status().isOk());
 
-        // a empresa não cria demandas nem vê a fila da coordenação
-        mockMvc.perform(comToken(post("/api/demandas"), tokenA).contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                Map.of("titulo", "Outra", "descricao", "Descrição", "empresaId", empresaA))))
-                .andExpect(status().isForbidden());
+        // a empresa não vê a fila da coordenação
         mockMvc.perform(comToken(get("/api/grupos"), tokenA)).andExpect(status().isForbidden());
 
         // pedido ainda não aprovado: a empresa não vê
