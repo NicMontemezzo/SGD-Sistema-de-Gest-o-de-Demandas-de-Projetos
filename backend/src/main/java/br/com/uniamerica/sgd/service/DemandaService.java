@@ -35,30 +35,47 @@ public class DemandaService {
             "Esta situação é controlada pelo pedido do grupo e não pode ser alterada pelo formulário";
 
     static final String MENSAGEM_EMPRESA_NAO_APROVADA = "A empresa não está aprovada pela coordenação";
+    static final String MENSAGEM_EMPRESA_OBRIGATORIA = "A empresa é obrigatória";
 
     private final DemandaRepository demandaRepository;
     private final EmpresaRepository empresaRepository;
 
+    /** Cadastro pela coordenação (ADMIN): a empresa vem do formulário. */
     @Transactional
     public DemandaResponse criar(DemandaRequest request) {
-        log.info("Criando demanda '{}' para a empresa {}", request.titulo(), request.empresaId());
+        return criar(request, null);
+    }
 
-        Empresa empresa = buscarEmpresa(request.empresaId());
+    /**
+     * Com {@code empresaLogadaId}, é a própria EMPRESA cadastrando: a demanda é sempre dela (o empresaId do
+     * corpo é ignorado), entra DISPONIVEL na lista e fica marcada como criada pela empresa.
+     */
+    @Transactional
+    public DemandaResponse criar(DemandaRequest request, Long empresaLogadaId) {
+        boolean pelaEmpresa = empresaLogadaId != null;
+        Long empresaId = pelaEmpresa ? empresaLogadaId : request.empresaId();
+        log.info("Criando demanda '{}' para a empresa {} (pela empresa: {})", request.titulo(), empresaId, pelaEmpresa);
+
+        Empresa empresa = buscarEmpresa(empresaId);
         exigirEmpresaAprovada(empresa);
 
         // RN-02: título único dentro da mesma empresa
-        if (demandaRepository.existsByTituloIgnoreCaseAndEmpresaId(request.titulo(), request.empresaId())) {
-            log.warn("Título '{}' repetido na empresa {}", request.titulo(), request.empresaId());
+        if (demandaRepository.existsByTituloIgnoreCaseAndEmpresaId(request.titulo(), empresaId)) {
+            log.warn("Título '{}' repetido na empresa {}", request.titulo(), empresaId);
             throw new ConflitoException(MENSAGEM_TITULO_REPETIDO);
         }
 
-        if (request.situacao() != null && request.situacao().controladaPorGrupo()) {
+        // a empresa não escolhe a situação: a demanda dela vai direto para a lista como disponível
+        SituacaoDemanda situacao = pelaEmpresa || request.situacao() == null
+                ? SituacaoDemanda.DISPONIVEL : request.situacao();
+        if (situacao.controladaPorGrupo()) {
             throw new RegraNegocioException(MENSAGEM_SITUACAO_DE_GRUPO);
         }
 
         Demanda demanda = new Demanda();
         preencher(demanda, request, empresa);
-        demanda.setSituacao(request.situacao() != null ? request.situacao() : SituacaoDemanda.DISPONIVEL);
+        demanda.setSituacao(situacao);
+        demanda.setCriadaPelaEmpresa(pelaEmpresa);
 
         Demanda salva = demandaRepository.save(demanda);
         log.info("Demanda {} criada", salva.getId());
@@ -167,6 +184,9 @@ public class DemandaService {
     }
 
     private Empresa buscarEmpresa(Long empresaId) {
+        if (empresaId == null) {
+            throw new RegraNegocioException(MENSAGEM_EMPRESA_OBRIGATORIA);
+        }
         return empresaRepository.findById(empresaId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Empresa não encontrada: " + empresaId));
     }
@@ -182,5 +202,24 @@ public class DemandaService {
         demanda.setDescricao(request.descricao());
         demanda.setTecnologias(request.tecnologias());
         demanda.setEmpresa(empresa);
+        demanda.setTipoInstituicao(request.tipoInstituicao());
+        demanda.setCidade(aparar(request.cidade()));
+        demanda.setResponsavelNome(aparar(request.responsavelNome()));
+        demanda.setResponsavelEmail(request.responsavelEmail() == null ? null
+                : request.responsavelEmail().trim().toLowerCase());
+        demanda.setResponsavelWhatsapp(aparar(request.responsavelWhatsapp()));
+        // troca o conteúdo (não a coleção) para o Hibernate só gravar o que mudou
+        demanda.getCursos().clear();
+        if (request.cursos() != null) {
+            demanda.getCursos().addAll(request.cursos());
+        }
+        demanda.setQuantidadeGrupos(request.quantidadeGrupos());
+        demanda.setResultadosEsperados(request.resultadosEsperados());
+        demanda.setImpacto(request.impacto());
+        demanda.setExpectativaPrazo(aparar(request.expectativaPrazo()));
+    }
+
+    private static String aparar(String texto) {
+        return texto == null ? null : texto.trim();
     }
 }

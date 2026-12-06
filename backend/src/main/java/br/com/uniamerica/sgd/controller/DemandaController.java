@@ -50,10 +50,14 @@ public class DemandaController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * A coordenação cadastra para qualquer empresa aprovada; a EMPRESA cadastra só para ela mesma
+     * (a empresa vem do token e precisa estar aprovada).
+     */
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<DemandaResponse> criar(@Valid @RequestBody DemandaRequest request) {
-        DemandaResponse criada = demandaService.criar(request);
+    @PreAuthorize("hasAnyRole('ADMIN', 'EMPRESA')")
+    public ResponseEntity<DemandaResponse> criar(@Valid @RequestBody DemandaRequest request, Authentication auth) {
+        DemandaResponse criada = demandaService.criar(request, empresaService.idSeForEmpresa(auth));
         return ResponseEntity.created(URI.create("/api/demandas/" + criada.id())).body(criada);
     }
 
