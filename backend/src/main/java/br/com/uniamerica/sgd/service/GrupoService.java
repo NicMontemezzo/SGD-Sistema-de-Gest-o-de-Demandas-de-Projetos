@@ -5,6 +5,7 @@ import br.com.uniamerica.sgd.client.UsuarioFaculdade;
 import br.com.uniamerica.sgd.dto.AlunoResponse;
 import br.com.uniamerica.sgd.dto.GrupoRequest;
 import br.com.uniamerica.sgd.dto.GrupoResponse;
+import br.com.uniamerica.sgd.entity.Curso;
 import br.com.uniamerica.sgd.entity.Demanda;
 import br.com.uniamerica.sgd.entity.Grupo;
 import br.com.uniamerica.sgd.entity.MembroGrupo;
@@ -41,6 +42,7 @@ public class GrupoService {
 
     static final String MENSAGEM_DEMANDA_INDISPONIVEL = "Esta demanda já foi escolhida por outro grupo";
     static final String MENSAGEM_LIDER_EM_GRUPO = "Você já está em um grupo com uma demanda escolhida";
+    static final String MENSAGEM_DEMANDA_DE_OUTRO_CURSO = "Esta demanda não é do seu curso";
 
     /** Status que a empresa vê. */
     private static final List<StatusGrupo> VISIVEIS_PARA_EMPRESA = List.of(
@@ -50,6 +52,7 @@ public class GrupoService {
     private final GrupoRepository grupoRepository;
     private final DemandaRepository demandaRepository;
     private final FaculdadeGateway faculdadeGateway;
+    private final AlunoService alunoService;
     private final Clock clock;
 
     /** Colegas disponíveis (marca quem já está em grupo). */
@@ -70,6 +73,11 @@ public class GrupoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Demanda não encontrada: " + request.demandaId()));
         if (demanda.getSituacao() != SituacaoDemanda.DISPONIVEL) {
             throw new ConflitoException(MENSAGEM_DEMANDA_INDISPONIVEL);
+        }
+        // o líder só pede demandas do curso dele (as mesmas que ele vê na lista)
+        Optional<Curso> cursoLider = alunoService.cursoDoAluno(loginLider);
+        if (cursoLider.isEmpty() || !demanda.getCursos().contains(cursoLider.get())) {
+            throw new RegraNegocioException(MENSAGEM_DEMANDA_DE_OUTRO_CURSO);
         }
 
         // um grupo ativo por aluno

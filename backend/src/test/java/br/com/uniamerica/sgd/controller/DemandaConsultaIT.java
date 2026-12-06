@@ -1,9 +1,12 @@
 package br.com.uniamerica.sgd.controller;
 
 import br.com.uniamerica.sgd.TestcontainersConfiguration;
+import br.com.uniamerica.sgd.entity.Aluno;
+import br.com.uniamerica.sgd.entity.Curso;
 import br.com.uniamerica.sgd.entity.Demanda;
 import br.com.uniamerica.sgd.entity.Empresa;
 import br.com.uniamerica.sgd.entity.SituacaoDemanda;
+import br.com.uniamerica.sgd.repository.AlunoRepository;
 import br.com.uniamerica.sgd.repository.DemandaRepository;
 import br.com.uniamerica.sgd.repository.EmpresaRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +18,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.time.Instant;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -28,6 +33,10 @@ class DemandaConsultaIT {
     @Autowired private MockMvc mockMvc;
     @Autowired private DemandaRepository demandaRepository;
     @Autowired private EmpresaRepository empresaRepository;
+    @Autowired private AlunoRepository alunoRepository;
+
+    // o aluno só vê demandas do curso dele; "user" é o login padrão do @WithMockUser
+    private static final Curso CURSO = Curso.ENGENHARIA_SOFTWARE;
 
     private Empresa acme;
     private Empresa globex;
@@ -36,8 +45,16 @@ class DemandaConsultaIT {
     void preparar() {
         demandaRepository.deleteAll();
         empresaRepository.deleteAll();
+        alunoRepository.deleteAll();
         acme = salvarEmpresa("Acme", "12345678000195");
         globex = salvarEmpresa("Globex", "98765432000110");
+
+        Aluno aluno = new Aluno();
+        aluno.setLogin("user");
+        aluno.setNome("Aluno de teste");
+        aluno.setCurso(CURSO);
+        aluno.setCriadoEm(Instant.now());
+        alunoRepository.save(aluno);
     }
 
     private Empresa salvarEmpresa(String nome, String cnpj) {
@@ -53,6 +70,7 @@ class DemandaConsultaIT {
         d.setDescricao("Descrição");
         d.setEmpresa(empresa);
         d.setSituacao(situacao);
+        d.getCursos().add(CURSO);
         return demandaRepository.save(d);
     }
 
