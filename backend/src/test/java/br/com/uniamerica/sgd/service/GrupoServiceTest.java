@@ -5,6 +5,7 @@ import br.com.uniamerica.sgd.client.UsuarioFaculdade;
 import br.com.uniamerica.sgd.dto.AlunoResponse;
 import br.com.uniamerica.sgd.dto.GrupoRequest;
 import br.com.uniamerica.sgd.dto.GrupoResponse;
+import br.com.uniamerica.sgd.entity.Curso;
 import br.com.uniamerica.sgd.entity.Demanda;
 import br.com.uniamerica.sgd.entity.Empresa;
 import br.com.uniamerica.sgd.entity.Grupo;
@@ -47,13 +48,17 @@ class GrupoServiceTest {
     private DemandaRepository demandaRepository;
     @Mock
     private FaculdadeGateway faculdadeGateway;
+    @Mock
+    private AlunoService alunoService;
 
     private GrupoService grupoService;
 
     @BeforeEach
     void setUp() {
-        grupoService = new GrupoService(grupoRepository, demandaRepository, faculdadeGateway,
+        grupoService = new GrupoService(grupoRepository, demandaRepository, faculdadeGateway, alunoService,
                 Clock.fixed(AGORA, ZoneOffset.UTC));
+        // por padrão o líder é do mesmo curso da demanda
+        lenient().when(alunoService.cursoDoAluno(any())).thenReturn(Optional.of(Curso.ENGENHARIA_SOFTWARE));
     }
 
     // ---------- dados de apoio ----------
@@ -68,6 +73,7 @@ class GrupoServiceTest {
         d.setDescricao("Descrição");
         d.setEmpresa(empresa);
         d.setSituacao(situacao);
+        d.getCursos().add(Curso.ENGENHARIA_SOFTWARE);
         return d;
     }
 
@@ -163,6 +169,27 @@ class GrupoServiceTest {
         ConflitoException ex = assertThrows(ConflitoException.class,
                 () -> grupoService.criar(pedido("ana"), "aluno"));
         assertEquals(GrupoService.MENSAGEM_DEMANDA_INDISPONIVEL, ex.getMessage());
+    }
+
+    @Test
+    void criar_demandaDeOutroCurso_lancaRegraNegocio() {
+        when(demandaRepository.findById(10L)).thenReturn(Optional.of(demanda(SituacaoDemanda.DISPONIVEL)));
+        when(alunoService.cursoDoAluno("aluno")).thenReturn(Optional.of(Curso.DIREITO));
+
+        RegraNegocioException ex = assertThrows(RegraNegocioException.class,
+                () -> grupoService.criar(pedido("ana"), "aluno"));
+        assertEquals(GrupoService.MENSAGEM_DEMANDA_DE_OUTRO_CURSO, ex.getMessage());
+        verify(grupoRepository, never()).save(any());
+    }
+
+    @Test
+    void criar_liderSemCursoCadastrado_lancaRegraNegocio() {
+        when(demandaRepository.findById(10L)).thenReturn(Optional.of(demanda(SituacaoDemanda.DISPONIVEL)));
+        when(alunoService.cursoDoAluno("aluno")).thenReturn(Optional.empty());
+
+        RegraNegocioException ex = assertThrows(RegraNegocioException.class,
+                () -> grupoService.criar(pedido("ana"), "aluno"));
+        assertEquals(GrupoService.MENSAGEM_DEMANDA_DE_OUTRO_CURSO, ex.getMessage());
     }
 
     @Test
