@@ -1,0 +1,73 @@
+<div class="modal-header">
+  <h5 class="modal-title">{{ demanda.titulo }}</h5>
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="fechar()"></button>
+</div>
+
+<div class="modal-body">
+  <p class="mb-3">
+    <span class="badge me-1"
+          [class.badge-success]="demanda.situacao === 'DISPONIVEL'"
+          [class.badge-secondary]="demanda.situacao !== 'DISPONIVEL'">{{ rotulosSituacao[demanda.situacao] }}</span>
+    <span class="text-muted small">
+      Criada por <strong>{{ demanda.empresaNome }}</strong>
+      {{ demanda.criadaPelaEmpresa ? '(cadastrada pela própria empresa)' : '(cadastrada pela coordenação)' }}
+    </span>
+  </p>
+
+  <dl class="row mb-0">
+    <dt class="col-sm-4">Tipo de instituição</dt>
+    <dd class="col-sm-8">{{ demanda.tipoInstituicao ? rotulosTipo[demanda.tipoInstituicao] : '—' }}</dd>
+
+    <dt class="col-sm-4">Cidade</dt>
+    <dd class="col-sm-8">{{ demanda.cidade || '—' }}</dd>
+
+    <dt class="col-sm-4">Responsável</dt>
+    <dd class="col-sm-8">
+      {{ demanda.responsavelNome || '—' }}
+      @if (demanda.responsavelEmail) {
+        <br /><a [href]="'mailto:' + demanda.responsavelEmail">{{ demanda.responsavelEmail }}</a>
+      }
+      @if (demanda.responsavelWhatsapp) {
+        <br />
+        <a [href]="linkWhatsapp" target="_blank" rel="noopener">
+          <i class="fas fa-phone me-1" aria-hidden="true"></i>{{ demanda.responsavelWhatsapp }}
+        </a>
+      }
+    </dd>
+
+    <dt class="col-sm-4">Cursos que podem auxiliar</dt>
+    <dd class="col-sm-8">
+      @for (c of demanda.cursos; track c) {
+        <span class="badge badge-light me-1 mb-1">{{ rotulosCurso[c] }}</span>
+      } @empty {
+        <span class="text-muted">Nenhum curso indicado</span>
+      }
+    </dd>
+
+    <dt class="col-sm-4">Quantidade de grupos</dt>
+    <dd class="col-sm-8">
+      {{ demanda.quantidadeGrupos ? 'Até ' + demanda.quantidadeGrupos + ' grupo(s) de 3 a 4 estudantes' : '—' }}
+    </dd>
+
+    <dt class="col-sm-4">Impacto na empresa</dt>
+    <dd class="col-sm-8">{{ demanda.impacto ? rotulosImpacto[demanda.impacto] : '—' }}</dd>
+
+    <dt class="col-sm-4">Expectativa de prazo</dt>
+    <dd class="col-sm-8">{{ demanda.expectativaPrazo || '—' }}</dd>
+
+    @if (demanda.tecnologias) {
+      <dt class="col-sm-4">Tecnologias</dt>
+      <dd class="col-sm-8">{{ demanda.tecnologias }}</dd>
+    }
+  </dl>
+
+  <h6 class="mt-3">Problema/Demanda</h6>
+  <p class="texto-longo">{{ demanda.descricao }}</p>
+
+  <h6>Resultados esperados</h6>
+  <p class="texto-longo mb-0">{{ demanda.resultadosEsperados || '—' }}</p>
+</div>
+
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="fechar()">Fechar</button>
+</div>

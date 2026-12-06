@@ -1,5 +1,6 @@
 package br.com.uniamerica.sgd.controller;
 
+import br.com.uniamerica.sgd.DemandaTestData;
 import br.com.uniamerica.sgd.TestcontainersConfiguration;
 import br.com.uniamerica.sgd.entity.Demanda;
 import br.com.uniamerica.sgd.entity.Empresa;
@@ -19,7 +20,6 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -51,7 +51,7 @@ class DemandaControllerIT {
     }
 
     private String json(String titulo, String descricao, Long empresaId, Long versao) throws Exception {
-        Map<String, Object> m = new HashMap<>();
+        Map<String, Object> m = DemandaTestData.formularioCompleto();
         m.put("titulo", titulo);
         m.put("descricao", descricao);
         m.put("tecnologias", "Java");
