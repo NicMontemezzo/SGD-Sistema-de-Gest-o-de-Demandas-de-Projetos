@@ -1,5 +1,6 @@
 package br.com.uniamerica.sgd.controller;
 
+import br.com.uniamerica.sgd.DemandaTestData;
 import br.com.uniamerica.sgd.TestcontainersConfiguration;
 import br.com.uniamerica.sgd.entity.Demanda;
 import br.com.uniamerica.sgd.entity.Empresa;
@@ -16,7 +17,6 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
@@ -29,9 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
-/**
- * RN-04: duas edições da mesma demanda com a mesma versão. Só a primeira grava (200), a outra recebe 409.
- */
+/** RN-04: duas edições com a mesma versão → 200 e 409. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
@@ -99,7 +97,7 @@ class DemandaConcorrenciaIT {
     }
 
     private String corpo(String titulo, Long empresaId, Long versao) throws Exception {
-        Map<String, Object> m = new HashMap<>();
+        Map<String, Object> m = DemandaTestData.formularioCompleto();
         m.put("titulo", titulo);
         m.put("descricao", "Descrição");
         m.put("empresaId", empresaId);

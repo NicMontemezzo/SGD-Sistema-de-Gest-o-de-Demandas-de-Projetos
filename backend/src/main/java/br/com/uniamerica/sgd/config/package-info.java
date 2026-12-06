@@ -1,4 +1,2 @@
-/**
- * Configurações (SecurityConfig, OpenApiConfig).
- */
+/** Configurações. */
 package br.com.uniamerica.sgd.config;

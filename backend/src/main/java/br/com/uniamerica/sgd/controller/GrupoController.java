@@ -25,14 +25,14 @@ public class GrupoController {
     private final GrupoService grupoService;
     private final EmpresaService empresaService;
 
-    /** Colegas que o líder pode escolher. */
+    /** Colegas para montar o grupo. */
     @GetMapping("/alunos")
     @PreAuthorize("hasRole('ALUNO')")
     public ResponseEntity<List<AlunoResponse>> listarAlunos(Authentication auth) {
         return ResponseEntity.ok(grupoService.listarAlunos(auth.getName()));
     }
 
-    /** O aluno escolhe uma demanda e vira líder do grupo. */
+    /** O aluno pede a demanda e vira líder. */
     @PostMapping("/grupos")
     @PreAuthorize("hasRole('ALUNO')")
     public ResponseEntity<GrupoResponse> criar(@Valid @RequestBody GrupoRequest request, Authentication auth) {
@@ -40,7 +40,7 @@ public class GrupoController {
         return ResponseEntity.created(URI.create("/api/grupos/" + criado.id())).body(criado);
     }
 
-    /** Grupo mais recente do aluno logado; 204 se ele ainda não está em nenhum. */
+    /** Grupo do aluno; 204 se não tiver. */
     @GetMapping("/grupos/meu")
     @PreAuthorize("hasRole('ALUNO')")
     public ResponseEntity<GrupoResponse> meu(Authentication auth) {
@@ -49,7 +49,7 @@ public class GrupoController {
                 .orElse(ResponseEntity.noContent().build());
     }
 
-    /** Pedidos dos grupos; ex.: ?status=AGUARDANDO_ADMIN para as notificações. */
+    /** Pedidos por status (ADMIN). */
     @GetMapping("/grupos")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<GrupoResponse>> listar(@RequestParam(required = false) List<StatusGrupo> status) {
@@ -63,21 +63,21 @@ public class GrupoController {
         return ResponseEntity.ok(grupoService.aprovar(id, request.prazoMinutos()));
     }
 
-    /** Pedidos pelas demandas da empresa logada (já aprovados pela coordenação). */
+    /** Pedidos das demandas da empresa logada. */
     @GetMapping("/grupos/empresa")
     @PreAuthorize("hasRole('EMPRESA')")
     public ResponseEntity<List<GrupoResponse>> listarDaEmpresa(Authentication auth) {
         return ResponseEntity.ok(grupoService.listarDaEmpresa(empresaService.idSeForEmpresa(auth)));
     }
 
-    /** O demandante aceitou o grupo: pela própria EMPRESA ou registrado pelo ADMIN. */
+    /** Aceite: EMPRESA dona ou ADMIN. */
     @PatchMapping("/grupos/{id}/confirmar")
     @PreAuthorize("hasAnyRole('ADMIN', 'EMPRESA')")
     public ResponseEntity<GrupoResponse> confirmar(@PathVariable Long id, Authentication auth) {
         return ResponseEntity.ok(grupoService.confirmar(id, empresaService.idSeForEmpresa(auth)));
     }
 
-    /** Recusa do ADMIN (antes ou depois de aprovar) ou da EMPRESA (depois que a coordenação aprovou). */
+    /** Recusa: ADMIN ou EMPRESA dona. */
     @PatchMapping("/grupos/{id}/recusar")
     @PreAuthorize("hasAnyRole('ADMIN', 'EMPRESA')")
     public ResponseEntity<GrupoResponse> recusar(@PathVariable Long id, Authentication auth) {

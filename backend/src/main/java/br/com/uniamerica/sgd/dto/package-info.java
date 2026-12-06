@@ -1,4 +1,2 @@
-/**
- * DTOs de entrada e saída (DemandaRequest, DemandaResponse, LoginRequest, LoginResponse).
- */
+/** DTOs de entrada e saída. */
 package br.com.uniamerica.sgd.dto;

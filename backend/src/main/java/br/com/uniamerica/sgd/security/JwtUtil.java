@@ -35,7 +35,7 @@ public class JwtUtil {
         return gerarToken(usuario.login(), usuario.nome(), usuario.perfil());
     }
 
-    /** Token de quem não vem da API da faculdade (a empresa: o login é o e-mail). */
+    /** Token da empresa (login = e-mail). */
     public String gerarToken(String login, String nome, Perfil perfil) {
         Instant agora = Instant.now();
         return Jwts.builder()

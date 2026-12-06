@@ -16,10 +16,7 @@ import feign.RetryableException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-/**
- * Implementação real do {@link FaculdadeGateway}, ativa fora do perfil {@code mock}.
- * Traduz os erros HTTP da API da faculdade para as exceções do domínio.
- */
+/** API real (fora do perfil mock); traduz os erros HTTP. */
 @Slf4j
 @Component
 @Profile("!mock")

@@ -1,12 +1,12 @@
-# Nenhuma senha real fica neste arquivo: tudo vem de variáveis de ambiente (veja .env.example na raiz).
+# Senhas e chaves vêm do .env (modelo: .env.example).
 spring:
   application:
     name: sgd
   config:
-    # Lê o .env da raiz do repositório (rodando de backend/) ou da pasta atual, se existir
+    # lê o .env da raiz ou da pasta atual
     import: "optional:file:../.env[.properties],optional:file:.env[.properties]"
   profiles:
-    # "mock" responde o login enquanto a API da faculdade não chega (FaculdadeGateway)
+    # mock até a API da faculdade chegar
     active: ${SPRING_PROFILES_ACTIVE:mock}
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/sgd}
@@ -37,7 +37,7 @@ sgd:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
   grupos:
-    # de quanto em quanto tempo o sistema devolve as demandas cujo prazo do demandante venceu
+    # intervalo da verificação de prazos vencidos
     verificacao-prazo-ms: ${GRUPOS_VERIFICACAO_PRAZO_MS:15000}
 
 springdoc:

@@ -12,6 +12,7 @@ import { DemandaService } from '../../core/services/demanda.service';
 import { EmpresaService } from '../../core/services/empresa.service';
 import { GrupoService } from '../../core/services/grupo.service';
 import { NotificacaoService } from '../../core/services/notificacao.service';
+import { DemandaDetalheComponent } from '../demanda-detalhe/demanda-detalhe.component';
 import { DemandaFormComponent } from '../demanda-form/demanda-form.component';
 import { GrupoFormComponent } from '../grupo-form/grupo-form.component';
 
@@ -24,7 +25,7 @@ const INTERVALO_ATUALIZACAO_MS = 10000;
   templateUrl: './demanda-lista.component.html',
   styles: [
     `
-      /* demanda que não está mais disponível (escolhida por um grupo ou encerrada) fica cinza */
+      /* indisponível fica cinza */
       tr.indisponivel td {
         color: #9e9e9e;
         background-color: #f3f3f3;
@@ -48,10 +49,10 @@ export class DemandaListaComponent implements OnInit, OnDestroy {
   }));
   readonly rotulosGrupo = ROTULOS_STATUS_GRUPO;
 
-  // RN-01: só ADMIN vê os botões. Esconder é só conforto: o back-end continua barrando quem não é ADMIN (403).
+  // RN-01: só ADMIN edita e exclui; ADMIN e EMPRESA criam (o back-end também barra)
   readonly ehAdmin = this.auth.isAdmin();
   readonly ehAluno = this.auth.perfil() === 'ALUNO';
-  // a EMPRESA só recebe as próprias demandas (o back-end filtra pelo token)
+  // o back-end filtra pelo token
   readonly ehEmpresa = this.auth.isEmpresa();
 
   empresas: Empresa[] = [];
@@ -63,7 +64,7 @@ export class DemandaListaComponent implements OnInit, OnDestroy {
   filtroSituacao: SituacaoDemanda | '' = '';
   filtroEmpresaId: number | null = null;
 
-  /** O aluno já está num grupo ativo: não pode escolher outra demanda. */
+  /** Aluno em grupo ativo não escolhe outra demanda. */
   get grupoAtivo(): boolean {
     return !!this.meuGrupo && STATUS_ATIVOS.includes(this.meuGrupo.status);
   }
@@ -74,11 +75,11 @@ export class DemandaListaComponent implements OnInit, OnDestroy {
 
     if (this.ehAluno) {
       this.carregarMeuGrupo();
-      // acompanha a análise da coordenação e a resposta do demandante sem precisar recarregar a página
+      // acompanha o pedido sem recarregar a página
       this.assinaturas.add(interval(INTERVALO_ATUALIZACAO_MS).subscribe(() => this.carregarMeuGrupo(true)));
     }
     if (this.ehAdmin) {
-      // pedido novo de grupo (detectado pelo layout): a demanda já aparece cinza na lista
+      // pedido novo: recarrega a lista
       this.assinaturas.add(this.grupoService.pendentes$.pipe(skip(1)).subscribe(() => this.recarregar(true)));
     }
   }
@@ -143,7 +144,11 @@ export class DemandaListaComponent implements OnInit, OnDestroy {
     this.abrirFormulario(demanda);
   }
 
-  /** O aluno escolhe a demanda e monta o grupo (vira o líder). */
+  detalhes(demanda: Demanda): void {
+    this.modalService.open(DemandaDetalheComponent, { data: { demanda }, modalClass: 'modal-lg' });
+  }
+
+  /** O aluno monta o grupo e vira líder. */
   tenhoInteresse(demanda: Demanda): void {
     const modalRef = this.modalService.open(GrupoFormComponent, { data: { demanda }, modalClass: 'modal-lg' });
     modalRef.onClose.subscribe((grupo?: Grupo) => {
@@ -151,7 +156,7 @@ export class DemandaListaComponent implements OnInit, OnDestroy {
         this.meuGrupo = grupo;
         this.notificacao.sucesso('Pedido enviado! Aguarde a análise da coordenação.');
       }
-      // recarrega sempre: outro grupo pode ter escolhido a demanda enquanto o modal estava aberto
+      // outro grupo pode ter pegado a demanda
       this.recarregar();
     });
   }
@@ -169,7 +174,7 @@ export class DemandaListaComponent implements OnInit, OnDestroy {
     this.demandaService.excluir(demanda.id).subscribe({
       next: () => {
         this.notificacao.sucesso('Demanda excluída.');
-        // se apagou o último item de uma página que não é a primeira, volta uma página
+        // apagou o último da página: volta uma
         const eraUltimoDaPagina = this.pagina?.content.length === 1 && this.pagina.number > 0;
         this.carregar(eraUltimoDaPagina ? this.pagina!.number - 1 : (this.pagina?.number ?? 0));
       },
@@ -186,7 +191,7 @@ export class DemandaListaComponent implements OnInit, OnDestroy {
     const anterior = this.meuGrupo?.status;
     this.grupoService.meu(silencioso).subscribe(grupo => {
       this.meuGrupo = grupo;
-      // a coordenação ou o demandante responderam: a situação da demanda na lista também mudou
+      // status mudou: recarrega a lista
       if (silencioso && grupo && anterior && grupo.status !== anterior) {
         this.recarregar(true);
       }
@@ -202,7 +207,7 @@ export class DemandaListaComponent implements OnInit, OnDestroy {
       if (salva) {
         this.notificacao.sucesso(demanda ? 'Demanda atualizada.' : 'Demanda criada.');
       }
-      // recarrega sempre: mesmo cancelando, outra pessoa pode ter alterado a demanda (RN-04)
+      // recarrega sempre (RN-04)
       this.recarregar();
     });
   }

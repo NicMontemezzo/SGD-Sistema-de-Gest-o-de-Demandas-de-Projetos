@@ -1,4 +1,4 @@
-// ADMIN e ALUNO vêm da API da faculdade; EMPRESA se cadastra no SGD e a coordenação aprova
+// EMPRESA vem do cadastro no SGD
 export type Perfil = 'ADMIN' | 'ALUNO' | 'EMPRESA';
 
 export interface LoginRequest {

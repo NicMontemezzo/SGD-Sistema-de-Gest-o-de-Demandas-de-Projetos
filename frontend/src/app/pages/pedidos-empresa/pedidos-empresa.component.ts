@@ -7,14 +7,14 @@ import { Grupo, StatusGrupo } from '../../models/grupo.model';
 
 const INTERVALO_ATUALIZACAO_MS = 15000;
 
-/** Rótulos do ponto de vista da empresa (para ela, "demandante" é ela mesma). */
+/** Rótulos do ponto de vista da empresa. */
 const ROTULOS: Partial<Record<StatusGrupo, string>> = {
   CONFIRMADO: 'Aceito',
   RECUSADO_DEMANDANTE: 'Recusado',
   EXPIRADO: 'Prazo expirado'
 };
 
-/** Tela da EMPRESA: grupos que a coordenação aprovou para as demandas dela, para aceitar ou recusar. */
+/** EMPRESA: aceita ou recusa os grupos aprovados. */
 @Component({
   selector: 'app-pedidos-empresa',
   standalone: true,
@@ -43,7 +43,7 @@ export class PedidosEmpresaComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.carregar();
     this.assinaturas.add(interval(1000).subscribe(() => (this.agora = Date.now())));
-    // pedido novo aprovado pela coordenação ou prazo vencido: atualiza sozinho
+    // atualiza sozinho
     this.assinaturas.add(interval(INTERVALO_ATUALIZACAO_MS).subscribe(() => this.carregar(true)));
   }
 
@@ -65,7 +65,7 @@ export class PedidosEmpresaComponent implements OnInit, OnDestroy {
     return [`${grupo.liderNome} (líder)`, ...grupo.membros.map(m => m.nome)].join(', ');
   }
 
-  /** Tempo que falta para o prazo vencer, ex.: "23 h 59 min" ou "45 s". */
+  /** Tempo restante do prazo. */
   restante(grupo: Grupo): string {
     const ms = grupo.prazoConfirmacao ? new Date(grupo.prazoConfirmacao).getTime() - this.agora : 0;
     if (ms <= 0) {

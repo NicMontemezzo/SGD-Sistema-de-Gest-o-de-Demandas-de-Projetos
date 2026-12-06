@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
-/** Pedido do líder: a demanda escolhida, o nome do grupo e os logins dos colegas (sem o próprio líder). */
+/** Pedido do líder (membros = colegas, sem o líder). */
 public record GrupoRequest(
         @NotNull(message = "A demanda é obrigatória")
         Long demandaId,

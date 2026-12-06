@@ -51,7 +51,7 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  /** Volta para a página onde a sessão expirou (?retorno=...). Só aceita rotas internas do próprio app. */
+  /** Volta para onde a sessão expirou (só rotas internas). */
   private destino(): string {
     const retorno = this.route.snapshot.queryParamMap.get('retorno');
     const interno = !!retorno && retorno.startsWith('/') && !retorno.startsWith('//') && !retorno.startsWith('/login');

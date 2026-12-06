@@ -11,14 +11,14 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/login/login.component').then((m) => m.LoginComponent)
   },
   {
-    // público: a empresa se cadastra e espera a coordenação aprovar
+    // público
     path: 'cadastro',
     title: 'SGD | Cadastro de empresa',
     loadComponent: () =>
       import('./pages/cadastro-empresa/cadastro-empresa.component').then((m) => m.CadastroEmpresaComponent)
   },
   {
-    // rotas filhas abrem dentro do <router-outlet> do layout (navbar fica fixa)
+    // rotas filhas dentro do layout
     path: '',
     component: LayoutComponent,
     canActivate: [authGuard],
@@ -27,7 +27,7 @@ export const routes: Routes = [
       { path: '', redirectTo: 'demandas', pathMatch: 'full' },
       { path: 'demandas', title: 'SGD | Demandas', component: DemandaListaComponent },
       {
-        // pedidos dos grupos: só a coordenação (ADMIN)
+        // só ADMIN
         path: 'solicitacoes',
         title: 'SGD | Solicitações',
         canActivate: [adminGuard],
@@ -35,14 +35,14 @@ export const routes: Routes = [
           import('./pages/solicitacoes/solicitacoes.component').then((m) => m.SolicitacoesComponent)
       },
       {
-        // cadastros das empresas: só a coordenação (ADMIN)
+        // só ADMIN
         path: 'empresas',
         title: 'SGD | Empresas',
         canActivate: [adminGuard],
         loadComponent: () => import('./pages/empresas/empresas.component').then((m) => m.EmpresasComponent)
       },
       {
-        // grupos aprovados para as demandas da empresa: só a EMPRESA
+        // só EMPRESA
         path: 'pedidos',
         title: 'SGD | Pedidos dos grupos',
         canActivate: [empresaGuard],

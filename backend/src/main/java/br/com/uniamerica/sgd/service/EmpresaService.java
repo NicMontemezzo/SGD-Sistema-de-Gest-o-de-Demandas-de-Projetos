@@ -33,7 +33,7 @@ public class EmpresaService {
     static final String MENSAGEM_EM_ANALISE =
             "O cadastro da sua empresa ainda está em análise pela coordenação. Aguarde a aprovação.";
     static final String MENSAGEM_REPROVADA = "O cadastro da sua empresa foi reprovado pela coordenação. Motivo: ";
-    // o motivo da desativação é interno: a empresa só sabe que precisa procurar a faculdade
+    // o motivo da desativação é interno
     static final String MENSAGEM_DESATIVADA =
             "O acesso da sua empresa foi desativado. Entre em contato com a coordenação.";
 
@@ -43,7 +43,7 @@ public class EmpresaService {
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
 
-    /** Empresas para o formulário de demanda: só as aprovadas. */
+    /** Só as aprovadas. */
     @Transactional(readOnly = true)
     public List<EmpresaResponse> listar() {
         List<EmpresaResponse> empresas = empresaRepository.findAllByStatusOrderByNomeAsc(StatusEmpresa.APROVADA)
@@ -60,7 +60,7 @@ public class EmpresaService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Empresa " + id + " não encontrada"));
     }
 
-    /** Cadastro público: a empresa fica PENDENTE e só entra depois que a coordenação aprovar. */
+    /** Cadastro público: fica PENDENTE. */
     @Transactional
     public EmpresaDetalheResponse cadastrar(CadastroEmpresaRequest request) {
         String cnpj = formatarCnpj(request.cnpj());
@@ -89,16 +89,16 @@ public class EmpresaService {
         return EmpresaDetalheResponse.from(salva);
     }
 
-    /** Cadastros para a coordenação; sem filtro, todos. Os pendentes mais antigos primeiro. */
+    /** Cadastros por status; pendentes mais antigos primeiro. */
     @Transactional(readOnly = true)
     public List<EmpresaDetalheResponse> listarCadastros(List<StatusEmpresa> status) {
         List<StatusEmpresa> filtro = status == null || status.isEmpty() ? List.of(StatusEmpresa.values()) : status;
-        // no PostgreSQL, em ordem crescente os nulos (empresas de antes do cadastro pelo site) já ficam por último
+        // nulos (empresas antigas) ficam por último
         Sort ordem = Sort.by(Sort.Order.asc("cadastradaEm"), Sort.Order.asc("nome"));
         return empresaRepository.findByStatusIn(filtro, ordem).stream().map(EmpresaDetalheResponse::from).toList();
     }
 
-    /** Aprova o cadastro, ou reativa uma empresa reprovada ou desativada. */
+    /** Aprova ou reativa. */
     @Transactional
     public EmpresaDetalheResponse aprovar(Long id, String avaliador) {
         Empresa empresa = buscarPorId(id);
@@ -117,7 +117,7 @@ public class EmpresaService {
         return EmpresaDetalheResponse.from(empresa);
     }
 
-    /** A empresa deixa de entrar no sistema; as demandas dela continuam como estão. */
+    /** Desativa (as demandas continuam). */
     @Transactional
     public EmpresaDetalheResponse desativar(Long id, String motivo, String avaliador) {
         Empresa empresa = buscarPorId(id);
@@ -126,10 +126,7 @@ public class EmpresaService {
         return EmpresaDetalheResponse.from(empresa);
     }
 
-    /**
-     * Empresa dona do token. Confere o status a cada requisição: o token continua válido por até 1 h
-     * depois de uma desativação, mas a empresa já perde o acesso.
-     */
+    /** Empresa do token; confere o status a cada requisição. */
     @Transactional(readOnly = true)
     public Empresa empresaLogada(String email) {
         Empresa empresa = empresaRepository.findByEmailIgnoreCase(email)
@@ -138,14 +135,14 @@ public class EmpresaService {
         return empresa;
     }
 
-    /** Id da empresa logada, ou null se quem está logado é ADMIN ou ALUNO. */
+    /** Id da empresa logada, ou null. */
     @Transactional(readOnly = true)
     public Long idSeForEmpresa(Authentication auth) {
         boolean ehEmpresa = auth.getAuthorities().stream().anyMatch(a -> ROLE_EMPRESA.equals(a.getAuthority()));
         return ehEmpresa ? empresaLogada(auth.getName()).getId() : null;
     }
 
-    /** Barra o login (e o uso do token) de quem não está APROVADA, com uma mensagem para cada caso. */
+    /** Barra quem não está APROVADA. */
     public void exigirAprovada(Empresa empresa) {
         switch (empresa.getStatus()) {
             case APROVADA -> { /* pode entrar */ }
@@ -155,7 +152,7 @@ public class EmpresaService {
         }
     }
 
-    /** 12345678000195 ou 12.345.678/0001-95 → 12.345.678/0001-95 (o formato das empresas que já existem). */
+    /** Formata o CNPJ: 00.000.000/0000-00. */
     static String formatarCnpj(String cnpj) {
         String d = cnpj.replaceAll("\\D", "");
         return d.substring(0, 2) + "." + d.substring(2, 5) + "." + d.substring(5, 8) + "/"

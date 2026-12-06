@@ -13,10 +13,7 @@ import br.com.uniamerica.sgd.exception.CredenciaisInvalidasException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-/**
- * Simula a API da faculdade enquanto ela não chega. Ativo só no perfil {@code mock}.
- * Usuários configurados em application-mock.yml.
- */
+/** Usuários fixos do application-mock.yml (perfil mock). */
 @Slf4j
 @Component
 @Profile("mock")

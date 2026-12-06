@@ -258,7 +258,7 @@ class EmpresaServiceTest {
         assertEquals(EmpresaService.MENSAGEM_REPROVADA + "CNPJ inativo na Receita",
                 assertThrows(EmpresaNaoAprovadaException.class, () -> empresaService.exigirAprovada(e)).getMessage());
 
-        // o motivo da desativação é interno: não aparece para a empresa
+        // motivo da desativação é interno
         e.setStatus(StatusEmpresa.DESATIVADA);
         e.setMotivoStatus("motivo interno");
         assertEquals(EmpresaService.MENSAGEM_DESATIVADA,

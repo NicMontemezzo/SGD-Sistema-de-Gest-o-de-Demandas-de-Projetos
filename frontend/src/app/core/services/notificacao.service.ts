@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import Swal from 'sweetalert2';
 
-/** Mensagens para o usuário com SweetAlert2. Use sempre este service, nunca o Swal direto. */
+/** Alertas com SweetAlert2 (não usar o Swal direto). */
 @Injectable({ providedIn: 'root' })
 export class NotificacaoService {
   private readonly corConfirmar = '#232228';
@@ -42,10 +42,7 @@ export class NotificacaoService {
     });
   }
 
-  /**
-   * Pergunta de confirmação. Resolve true se o usuário confirmar.
-   * Ex.: if (await this.notificacao.confirmar('Excluir demanda?', 'Esta ação não pode ser desfeita.')) { ... }
-   */
+  /** Confirmação; true se confirmar. */
   async confirmar(titulo: string, texto = '', textoConfirmar = 'Sim, confirmar'): Promise<boolean> {
     const resultado = await Swal.fire({
       icon: 'question',
@@ -62,10 +59,7 @@ export class NotificacaoService {
     return resultado.isConfirmed;
   }
 
-  /**
-   * Pede um texto obrigatório (ex.: motivo da reprovação). Resolve null se o usuário cancelar.
-   * Ex.: const motivo = await this.notificacao.pedirTexto('Reprovar cadastro', 'Motivo');
-   */
+  /** Texto obrigatório; null se cancelar. */
   async pedirTexto(titulo: string, rotulo: string, textoConfirmar = 'Confirmar', minimo = 5): Promise<string | null> {
     const resultado = await Swal.fire({
       title: titulo,

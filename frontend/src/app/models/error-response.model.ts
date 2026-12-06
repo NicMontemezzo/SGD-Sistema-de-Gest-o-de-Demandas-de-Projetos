@@ -1,4 +1,4 @@
-/** Formato único de erro devolvido pela API (ErrorResponse do back-end). */
+/** ErrorResponse do back-end. */
 export interface ErrorResponse {
   timestamp: string;
   status: number;

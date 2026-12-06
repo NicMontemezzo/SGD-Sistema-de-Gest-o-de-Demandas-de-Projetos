@@ -1,8 +1,6 @@
 package br.com.uniamerica.sgd.exception;
 
-/**
- * Conflito com o estado atual dos dados (ex.: título repetido na mesma empresa). Responde 409.
- */
+/** 409: conflito com dados existentes. */
 public class ConflitoException extends RuntimeException {
 
     public ConflitoException(String message) {

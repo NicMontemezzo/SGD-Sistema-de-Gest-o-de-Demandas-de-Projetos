@@ -6,13 +6,13 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.hibernate.validator.constraints.br.CNPJ;
 
-/** Cadastro público da empresa. Fica PENDENTE até a coordenação aprovar. */
+/** Cadastro público da empresa. */
 public record CadastroEmpresaRequest(
         @NotBlank(message = "O nome da empresa é obrigatório")
         @Size(min = 3, max = 150, message = "O nome da empresa deve ter entre 3 e 150 caracteres")
         String nome,
 
-        // confere os dígitos verificadores; aceita com ou sem pontuação
+        // confere os dígitos verificadores
         @NotBlank(message = "O CNPJ é obrigatório")
         @CNPJ(message = "CNPJ inválido")
         String cnpj,

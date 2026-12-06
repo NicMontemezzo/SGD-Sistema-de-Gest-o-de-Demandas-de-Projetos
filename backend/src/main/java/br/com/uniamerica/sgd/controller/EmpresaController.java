@@ -23,20 +23,20 @@ public class EmpresaController {
 
     private final EmpresaService empresaService;
 
-    /** Empresas aprovadas (formulário e filtro de demandas). */
+    /** Só as aprovadas. */
     @GetMapping
     public ResponseEntity<List<EmpresaResponse>> listar() {
         return ResponseEntity.ok(empresaService.listar());
     }
 
-    /** Cadastro público da empresa; fica PENDENTE até a coordenação aprovar. */
+    /** Cadastro público (fica PENDENTE). */
     @PostMapping("/cadastro")
     public ResponseEntity<EmpresaDetalheResponse> cadastrar(@Valid @RequestBody CadastroEmpresaRequest request) {
         EmpresaDetalheResponse criada = empresaService.cadastrar(request);
         return ResponseEntity.created(URI.create("/api/empresas/" + criada.id())).body(criada);
     }
 
-    /** Cadastros para a coordenação avaliar; ex.: ?status=PENDENTE. */
+    /** Cadastros por status (coordenação). */
     @GetMapping("/cadastros")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<EmpresaDetalheResponse>> listarCadastros(
@@ -44,7 +44,7 @@ public class EmpresaController {
         return ResponseEntity.ok(empresaService.listarCadastros(status));
     }
 
-    /** Aprova o cadastro ou reativa a empresa. */
+    /** Aprova ou reativa. */
     @PatchMapping("/{id}/aprovar")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<EmpresaDetalheResponse> aprovar(@PathVariable Long id, Authentication auth) {

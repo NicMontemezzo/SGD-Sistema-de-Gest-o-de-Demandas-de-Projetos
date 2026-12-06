@@ -24,11 +24,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
-/**
- * Converte toda exceção lançada pelos controllers em {@link ErrorResponse}.
- * Erros de segurança que acontecem antes do controller (sem token, token inválido)
- * são tratados por {@link JsonAuthenticationEntryPoint} e {@link JsonAccessDeniedHandler}.
- */
+/** Converte as exceções dos controllers em ErrorResponse. */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -59,17 +55,14 @@ public class GlobalExceptionHandler {
         return montar(HttpStatus.CONFLICT, ex.getMessage(), request, List.of());
     }
 
-    /** RN-04: duas edições simultâneas da mesma demanda; só a primeira grava. */
+    /** RN-04: versão desatualizada. */
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
     public ResponseEntity<ErrorResponse> tratarConflitoDeVersao(ObjectOptimisticLockingFailureException ex,
             HttpServletRequest request) {
         return montar(HttpStatus.CONFLICT, MENSAGEM_CONFLITO_VERSAO, request, List.of());
     }
 
-    /**
-     * Restrição do banco violada (ex.: duas requisições simultâneas gravando o mesmo título na mesma empresa,
-     * que passam juntas pela verificação do service). Sem este handler viraria 500.
-     */
+    /** Constraint do banco (ex.: título repetido ao mesmo tempo). */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> tratarIntegridade(DataIntegrityViolationException ex,
             HttpServletRequest request) {
@@ -83,7 +76,7 @@ public class GlobalExceptionHandler {
         return montar(HttpStatus.UNAUTHORIZED, ex.getMessage(), request, List.of());
     }
 
-    /** Empresa com login e senha certos, mas com o cadastro em análise, reprovado ou desativado. */
+    /** Empresa não aprovada. */
     @ExceptionHandler(EmpresaNaoAprovadaException.class)
     public ResponseEntity<ErrorResponse> tratarEmpresaNaoAprovada(EmpresaNaoAprovadaException ex,
             HttpServletRequest request) {
@@ -95,7 +88,7 @@ public class GlobalExceptionHandler {
         return montar(HttpStatus.UNAUTHORIZED, MENSAGEM_NAO_AUTENTICADO, request, List.of());
     }
 
-    /** Lançada por @PreAuthorize quando um ALUNO tenta criar, editar ou excluir (RN-01). */
+    /** @PreAuthorize negou (RN-01). */
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponse> tratarAcessoNegado(AccessDeniedException ex, HttpServletRequest request) {
         return montar(HttpStatus.FORBIDDEN, MENSAGEM_ACESSO_NEGADO, request, List.of());
@@ -159,10 +152,7 @@ public class GlobalExceptionHandler {
         return montar(HttpStatus.NOT_FOUND, "Rota não encontrada", request, List.of());
     }
 
-    /**
-     * Demais exceções do Spring MVC que já carregam um status HTTP
-     * (415 tipo de mídia, 406, ResponseStatusException...), para nenhuma virar 500.
-     */
+    /** Outras exceções do Spring com status próprio (415, 406...). */
     @ExceptionHandler({ ServletException.class, ErrorResponseException.class })
     public ResponseEntity<ErrorResponse> tratarErroSpring(Exception ex, HttpServletRequest request) {
         HttpStatus status = ex instanceof org.springframework.web.ErrorResponse erro
@@ -175,7 +165,7 @@ public class GlobalExceptionHandler {
         return montar(status, detalhe != null ? detalhe : status.getReasonPhrase(), request, List.of());
     }
 
-    /** Qualquer outra exceção: mensagem genérica para o cliente, detalhe só no log. */
+    /** Erro inesperado: detalhe só no log. */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> tratarErroInesperado(Exception ex, HttpServletRequest request) {
         log.error("Erro inesperado em {} {}", request.getMethod(), request.getRequestURI(), ex);

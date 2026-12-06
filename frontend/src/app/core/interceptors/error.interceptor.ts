@@ -7,22 +7,18 @@ import { ErrorResponse } from '../../models/error-response.model';
 import { AuthService } from '../services/auth.service';
 import { NotificacaoService } from '../services/notificacao.service';
 
-/**
- * Desliga o alerta automático numa requisição específica, quando o componente
- * quer tratar o erro sozinho:
- * this.http.get(url, { context: new HttpContext().set(SILENCIAR_ERRO, true) })
- */
+/** Desliga o alerta automático de uma requisição. */
 export const SILENCIAR_ERRO = new HttpContextToken<boolean>(() => false);
 
 const ROTA_LOGIN = '/login';
 const MENSAGEM_PADRAO = 'Não foi possível concluir a operação.';
-/** Mensagem genérica do 403 no back-end (GlobalExceptionHandler.MENSAGEM_ACESSO_NEGADO). */
+/** Mensagem genérica do 403 no back-end. */
 const MENSAGEM_ACESSO_NEGADO_API = 'Acesso negado';
 
-/** Já está mandando para o login: os outros 401 que chegarem juntos não repetem o aviso. */
+/** Evita avisos repetidos de 401. */
 let encerrandoSessao = false;
 
-/** Mostra todo erro HTTP da API com o NotificacaoService e relança o erro para quem chamou. */
+/** Mostra os erros da API e relança. */
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const notificacao = inject(NotificacaoService);
   const router = inject(Router);
@@ -31,8 +27,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((erro: unknown) => {
       if (erro instanceof HttpErrorResponse) {
-        // 401 fora do login = sessão acabou: trata mesmo nas consultas silenciosas,
-        // senão a tela continua parecendo logada e os cliques não fazem nada
+        // 401 fora do login: sessão acabou (mesmo nas silenciosas)
         const sessaoEncerrada = erro.status === 401 && !ehRequisicaoDeLogin(req.url);
         if (sessaoEncerrada) {
           encerrarSessao(notificacao, router, auth);
@@ -70,11 +65,11 @@ function tratar(erro: HttpErrorResponse, notificacao: NotificacaoService): void 
       notificacao.erro(mensagem, corpo?.details ?? [], 'Dados inválidos');
       break;
     case 401:
-      // só chega aqui o 401 do próprio login (os outros são tratados em encerrarSessao)
+      // 401 do login
       notificacao.erro(mensagem, [], 'Falha no login');
       break;
     case 403:
-      // empresa em análise, reprovada ou desativada: o back-end explica o motivo; o resto é falta de permissão
+      // empresa não aprovada: mostra o motivo do back-end
       notificacao.aviso(
         corpo?.message && corpo.message !== MENSAGEM_ACESSO_NEGADO_API
           ? corpo.message

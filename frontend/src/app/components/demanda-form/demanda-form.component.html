@@ -7,26 +7,19 @@
   <div class="modal-body">
     <div class="alert alert-warning" *ngIf="aviso">{{ aviso }}</div>
 
+    <div class="note note-info mb-3" *ngIf="ehEmpresa && !editando">
+      A demanda fica em nome da sua empresa e entra na lista de demandas assim que você salvar.
+    </div>
+
     <div class="mb-3">
-      <label class="form-label" for="titulo">Título *</label>
+      <label class="form-label" for="titulo">Título <span class="obrigatorio">*</span></label>
       <input id="titulo" class="form-control" formControlName="titulo" [class.is-invalid]="invalido('titulo')" />
       <div class="invalid-feedback" *ngIf="invalido('titulo')">Informe de 5 a 120 caracteres.</div>
     </div>
 
-    <div class="mb-3">
-      <label class="form-label" for="descricao">Descrição *</label>
-      <textarea id="descricao" rows="4" class="form-control" formControlName="descricao"
-                [class.is-invalid]="invalido('descricao')"></textarea>
-      <div class="invalid-feedback" *ngIf="invalido('descricao')">Obrigatória, até 2000 caracteres.</div>
-    </div>
-
-    <div class="mb-3">
-      <label class="form-label" for="tecnologias">Tecnologias</label>
-      <input id="tecnologias" class="form-control" formControlName="tecnologias" />
-    </div>
-
-    <div class="mb-3">
-      <label class="form-label" for="empresaId">Empresa *</label>
+    <!-- a empresa não escolhe: a demanda é sempre dela -->
+    <div class="mb-3" *ngIf="!ehEmpresa">
+      <label class="form-label" for="empresaId">Empresa <span class="obrigatorio">*</span></label>
       <select id="empresaId" class="form-select" formControlName="empresaId" [class.is-invalid]="invalido('empresaId')">
         <option [ngValue]="null" disabled>Selecione...</option>
         <option *ngFor="let e of empresas" [ngValue]="e.id">{{ e.nome }}</option>
@@ -34,35 +27,185 @@
       <div class="invalid-feedback" *ngIf="invalido('empresaId')">Selecione a empresa.</div>
     </div>
 
-    <!-- EM_ANALISE e RESERVADA mudam só pela tela de Solicitações -->
-    <div class="mb-3" *ngIf="editando && situacaoDeGrupo && !emAndamento">
-      <label class="form-label">Situação</label>
-      <input class="form-control" [value]="rotuloSituacao" disabled />
-      <div class="form-text">Esta demanda está com um grupo. A situação muda pela tela de Solicitações.</div>
-    </div>
-
-    <!-- Em andamento (ATRIBUIDA): a única mudança possível é encerrar quando o projeto terminar -->
-    <div class="mb-3" *ngIf="editando && emAndamento">
-      <label class="form-label" for="situacaoAndamento">Situação</label>
-      <select id="situacaoAndamento" class="form-select" formControlName="situacao">
-        <option value="ATRIBUIDA">Em andamento</option>
-        <option value="ENCERRADA">Encerrada (projeto concluído)</option>
-      </select>
-      <div class="form-text" *ngIf="form.controls.situacao.value === 'ENCERRADA'">
-        Depois de encerrada, a demanda não poderá mais ser editada. O grupo continua com ela no histórico.
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label" for="tipoInstituicao">Tipo de instituição <span class="obrigatorio">*</span></label>
+        <select id="tipoInstituicao" class="form-select" formControlName="tipoInstituicao"
+                [class.is-invalid]="invalido('tipoInstituicao')">
+          <option [ngValue]="null" disabled>Selecione...</option>
+          <option *ngFor="let t of tiposInstituicao" [ngValue]="t[0]">{{ t[1] }}</option>
+        </select>
+        <div class="invalid-feedback">Selecione o tipo de instituição.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="cidade">Cidade <span class="obrigatorio">*</span></label>
+        <input id="cidade" class="form-control" formControlName="cidade" [class.is-invalid]="invalido('cidade')" />
+        <div class="invalid-feedback">Informe a cidade (até 100 caracteres).</div>
       </div>
     </div>
 
-    <div class="mb-3" *ngIf="editando && !situacaoDeGrupo">
-      <label class="form-label" for="situacao">Situação</label>
-      <select id="situacao" class="form-select" formControlName="situacao">
-        <option value="DISPONIVEL">Disponível</option>
-        <option value="ENCERRADA">Encerrada</option>
-      </select>
-      <div class="form-text" *ngIf="form.controls.situacao.value === 'ENCERRADA' && demanda?.situacao !== 'ENCERRADA'">
-        Depois de encerrada, a demanda não poderá mais ser editada.
+    <fieldset class="mb-3">
+      <legend class="secao">Responsável pela demanda</legend>
+      <div class="row g-3">
+        <div class="col-md-12">
+          <label class="form-label" for="responsavelNome">Nome <span class="obrigatorio">*</span></label>
+          <input id="responsavelNome" class="form-control" formControlName="responsavelNome" autocomplete="name"
+                 [class.is-invalid]="invalido('responsavelNome')" />
+          <div class="invalid-feedback">Informe de 3 a 150 caracteres.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="responsavelEmail">E-mail <span class="obrigatorio">*</span></label>
+          <input id="responsavelEmail" type="email" class="form-control" formControlName="responsavelEmail"
+                 autocomplete="email" [class.is-invalid]="invalido('responsavelEmail')" />
+          <div class="invalid-feedback">Informe um e-mail válido.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="responsavelWhatsapp">WhatsApp <span class="obrigatorio">*</span></label>
+          <input id="responsavelWhatsapp" class="form-control" formControlName="responsavelWhatsapp" inputmode="tel"
+                 autocomplete="tel" placeholder="(45) 99999-9999" (input)="formatarWhatsapp()"
+                 [class.is-invalid]="invalido('responsavelWhatsapp')" />
+          <div class="invalid-feedback">WhatsApp inválido.</div>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="mb-3">
+      <label class="form-label d-block">Cursos de graduação que poderiam auxiliar na demanda (opcional)</label>
+      <div class="border rounded p-2 lista-cursos">
+        <div class="row g-1">
+          <div class="col-md-6" *ngFor="let c of cursos">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" [id]="'curso-' + c" [checked]="cursoMarcado(c)"
+                     [disabled]="form.disabled" (change)="alternarCurso(c, $any($event.target).checked)" />
+              <label class="form-check-label small" [for]="'curso-' + c">{{ rotulosCurso[c] }}</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-text">
+        {{ form.controls.cursos.value.length }} curso(s) selecionado(s).
       </div>
     </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="quantidadeGrupos">Quantidade de grupos para atender a demanda <span class="obrigatorio">*</span></label>
+      <input id="quantidadeGrupos" type="number" min="1" max="50" class="form-control" style="max-width: 10rem"
+             formControlName="quantidadeGrupos" [class.is-invalid]="invalido('quantidadeGrupos')" />
+      <div class="form-text">
+        Insira até quantos grupos de estudantes poderiam atender essa mesma demanda.
+        Cada grupo é composto por 3 a 4 estudantes.
+      </div>
+      <div class="invalid-feedback">Informe um número de 1 a 50.</div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="descricao">Problema/Demanda <span class="obrigatorio">*</span></label>
+      <div class="form-text mt-0 mb-2">
+        O preenchimento deste campo de forma clara, com o maior número de informações possíveis, facilitará a
+        compreensão e encaminhamento da sua solicitação.
+        <span class="destaque">Algumas questões para você pensar e escrever este item:</span>
+        <ul class="mb-0 mt-1">
+          <li>Como esse problema afeta a minha instituição?</li>
+          <li>Eu tenho dados suficientes para descrever este problema?</li>
+          <li>Eu sou o responsável pelo setor deste problema ou preciso adicionar mais informações?</li>
+          <li>Eu ou a minha instituição têm tempo para receber os estudantes e fornecer as informações necessárias?</li>
+          <li>A minha instituição dispõe de espaço e tempo para que atividades práticas dos projetos sejam realizados?</li>
+        </ul>
+      </div>
+      <textarea id="descricao" rows="6" class="form-control" formControlName="descricao"
+                maxlength="1500" [class.is-invalid]="invalido('descricao')"></textarea>
+      <div class="contador">{{ form.controls.descricao.value.length }} / 1500 caracteres</div>
+      <div class="invalid-feedback">Obrigatório, até 1500 caracteres.</div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="resultadosEsperados">Resultados esperados <span class="obrigatorio">*</span></label>
+      <div class="form-text mt-0 mb-2">
+        A descrição do resultado ou entrega que você espera ao final do projeto facilitará a compreensão e
+        encaminhamento da sua solicitação.
+        <span class="destaque">Algumas questões para você pensar e escrever este item:</span>
+        <ul class="mb-0 mt-1">
+          <li>
+            Esse resultado pode ser obtido por estudantes ou só por profissionais formados? Se for por profissionais
+            formados, o projeto integrador de extensão não é a atividade indicada.
+          </li>
+          <li>Qual o produto/serviço que representa o resultado do projeto?</li>
+          <li>Qual a expectativa em relação ao resultado?</li>
+          <li>Quais mudanças são esperadas a partir do resultado?</li>
+          <li>Você consegue descrever os resultados no formato de metas?</li>
+        </ul>
+      </div>
+      <textarea id="resultadosEsperados" rows="5" class="form-control" formControlName="resultadosEsperados"
+                maxlength="1500" [class.is-invalid]="invalido('resultadosEsperados')"></textarea>
+      <div class="contador">{{ form.controls.resultadosEsperados.value.length }} / 1500 caracteres</div>
+      <div class="invalid-feedback">Obrigatório, até 1500 caracteres.</div>
+    </div>
+
+    <div class="mb-3">
+      <span class="form-label d-block" id="rotulo-impacto">Qual o impacto deste projeto na sua empresa? <span class="obrigatorio">*</span></span>
+      <div role="radiogroup" aria-labelledby="rotulo-impacto">
+        <div class="form-check form-check-inline" *ngFor="let i of impactos">
+          <input class="form-check-input" type="radio" formControlName="impacto" [value]="i[0]"
+                 [id]="'impacto-' + i[0]" [class.is-invalid]="invalido('impacto')" />
+          <label class="form-check-label" [for]="'impacto-' + i[0]">{{ i[1] }}</label>
+        </div>
+      </div>
+      <div class="text-danger small" *ngIf="invalido('impacto')">Selecione o impacto.</div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="expectativaPrazo">Expectativa de prazo <span class="obrigatorio">*</span></label>
+      <div class="form-text mt-0 mb-2">Indique qual a sua expectativa de tempo para a resolução da demanda.</div>
+      <textarea id="expectativaPrazo" rows="3" class="form-control" formControlName="expectativaPrazo" maxlength="1500"
+                placeholder="Ex.: 3 meses, até o fim do semestre" [class.is-invalid]="invalido('expectativaPrazo')"></textarea>
+      <div class="contador">{{ form.controls.expectativaPrazo.value.length }} / 1500 caracteres</div>
+      <div class="invalid-feedback">Obrigatório, até 1500 caracteres.</div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="tecnologias">Tecnologias (opcional)</label>
+      <div class="form-text mt-0 mb-2">
+        Programas, sistemas, linguagens ou equipamentos que a sua instituição já usa ou gostaria que fossem
+        usados na solução. Deixe em branco se não souber.
+      </div>
+      <input id="tecnologias" class="form-control" formControlName="tecnologias" maxlength="100"
+             placeholder="Ex.: Excel, WordPress, Java, Arduino" [class.is-invalid]="invalido('tecnologias')" />
+      <div class="contador">{{ (form.controls.tecnologias.value || '').length }} / 100 caracteres</div>
+      <div class="invalid-feedback">Até 100 caracteres.</div>
+    </div>
+
+    <!-- a situação é só da coordenação; a demanda da empresa entra sempre como disponível -->
+    <ng-container *ngIf="!ehEmpresa">
+      <!-- EM_ANALISE e RESERVADA: só pelas Solicitações -->
+      <div class="mb-3" *ngIf="editando && situacaoDeGrupo && !emAndamento">
+        <label class="form-label">Situação</label>
+        <input class="form-control" [value]="rotuloSituacao" disabled />
+        <div class="form-text">Esta demanda está com um grupo. A situação muda pela tela de Solicitações.</div>
+      </div>
+
+      <!-- Em andamento: só pode encerrar -->
+      <div class="mb-3" *ngIf="editando && emAndamento">
+        <label class="form-label" for="situacaoAndamento">Situação</label>
+        <select id="situacaoAndamento" class="form-select" formControlName="situacao">
+          <option value="ATRIBUIDA">Em andamento</option>
+          <option value="ENCERRADA">Encerrada (projeto concluído)</option>
+        </select>
+        <div class="form-text" *ngIf="form.controls.situacao.value === 'ENCERRADA'">
+          Depois de encerrada, a demanda não poderá mais ser editada. O grupo continua com ela no histórico.
+        </div>
+      </div>
+
+      <div class="mb-3" *ngIf="editando && !situacaoDeGrupo">
+        <label class="form-label" for="situacao">Situação</label>
+        <select id="situacao" class="form-select" formControlName="situacao">
+          <option value="DISPONIVEL">Disponível</option>
+          <option value="ENCERRADA">Encerrada</option>
+        </select>
+        <div class="form-text" *ngIf="form.controls.situacao.value === 'ENCERRADA' && demanda?.situacao !== 'ENCERRADA'">
+          Depois de encerrada, a demanda não poderá mais ser editada.
+        </div>
+      </div>
+    </ng-container>
   </div>
 
   <div class="modal-footer">

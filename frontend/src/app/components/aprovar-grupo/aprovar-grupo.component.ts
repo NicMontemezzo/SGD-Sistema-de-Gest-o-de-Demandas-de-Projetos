@@ -10,7 +10,7 @@ type Unidade = 'minutos' | 'horas' | 'dias';
 const MINUTOS_POR_UNIDADE: Record<Unidade, number> = { minutos: 1, horas: 60, dias: 1440 };
 const PRAZO_MAXIMO_MINUTOS = 43200; // 30 dias, igual ao back-end
 
-/** Modal do ADMIN: aprova o grupo e define quanto tempo o demandante tem para aceitar. Fecha com os minutos. */
+/** Modal do ADMIN: prazo do demandante (fecha com os minutos). */
 @Component({
   selector: 'app-aprovar-grupo',
   standalone: true,
@@ -20,7 +20,7 @@ const PRAZO_MAXIMO_MINUTOS = 43200; // 30 dias, igual ao back-end
 export class AprovarGrupoComponent {
   readonly modalRef = inject<MdbModalRef<AprovarGrupoComponent>>(MdbModalRef);
 
-  // preenchido pelo modalService.open(AprovarGrupoComponent, { data: { grupo } })
+  // vem do data do modalService
   grupo!: Grupo;
 
   opcao: Opcao = '24h';
@@ -42,7 +42,7 @@ export class AprovarGrupoComponent {
     return this.minutos >= 1 && this.minutos <= PRAZO_MAXIMO_MINUTOS;
   }
 
-  /** Data e hora em que o prazo vai vencer, para o ADMIN conferir antes de confirmar. */
+  /** Quando o prazo vai vencer. */
   get venceEm(): Date {
     return new Date(Date.now() + this.minutos * 60_000);
   }

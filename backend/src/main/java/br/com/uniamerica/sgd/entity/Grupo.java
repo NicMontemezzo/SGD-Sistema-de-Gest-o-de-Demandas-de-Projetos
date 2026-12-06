@@ -9,7 +9,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Grupo de alunos que pediu uma demanda. Quem pediu é o líder. */
+/** Grupo que pediu uma demanda; quem pediu é o líder. */
 @Entity
 @Table(name = "grupo")
 @Getter
@@ -42,14 +42,14 @@ public class Grupo {
     @Column(nullable = false, length = 30)
     private StatusGrupo status = StatusGrupo.AGUARDANDO_ADMIN;
 
-    /** Até quando o demandante pode aceitar (preenchido quando o ADMIN aprova o grupo). */
+    /** Prazo do demandante (definido na aprovação). */
     @Column(name = "prazo_confirmacao")
     private Instant prazoConfirmacao;
 
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm;
 
-    /** Última decisão sobre o pedido (aprovação, recusa, confirmação ou expiração). */
+    /** Última mudança de status. */
     @Column(name = "atualizado_em")
     private Instant atualizadoEm;
 

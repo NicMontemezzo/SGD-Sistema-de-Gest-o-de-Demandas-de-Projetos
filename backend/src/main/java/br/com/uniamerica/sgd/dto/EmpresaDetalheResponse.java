@@ -5,7 +5,7 @@ import br.com.uniamerica.sgd.entity.StatusEmpresa;
 
 import java.time.Instant;
 
-/** Dados do cadastro para a coordenação avaliar. A senha nunca sai da API. */
+/** Cadastro para a coordenação (sem a senha). */
 public record EmpresaDetalheResponse(
         Long id,
         String nome,

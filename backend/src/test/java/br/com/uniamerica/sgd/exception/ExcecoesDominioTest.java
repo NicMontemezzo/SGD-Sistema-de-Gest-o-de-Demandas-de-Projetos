@@ -5,9 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-/**
- * As exceções do domínio guardam a causa original, para o log mostrar de onde veio o erro.
- */
+/** As exceções guardam a causa original. */
 class ExcecoesDominioTest {
 
     private final Throwable causa = new IllegalStateException("causa original");

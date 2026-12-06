@@ -11,7 +11,7 @@ import java.util.Optional;
 
 public interface EmpresaRepository extends JpaRepository<Empresa, Long> {
 
-    /** Empresas que aparecem no formulário de demanda: só as aprovadas. */
+    /** Só as aprovadas. */
     List<Empresa> findAllByStatusOrderByNomeAsc(StatusEmpresa status);
 
     /** Cadastros para a coordenação avaliar. */

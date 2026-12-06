@@ -12,11 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-/**
- * 403 no formato {@link ErrorResponse} quando um usuário autenticado sem perfil ADMIN
- * acessa uma rota restrita na configuração do Spring Security (RN-01).
- * Registrar no SecurityConfig: {@code .exceptionHandling(e -> e.accessDeniedHandler(handler))}.
- */
+/** 403 em JSON nos filtros de segurança. */
 @Slf4j
 @Component
 @RequiredArgsConstructor

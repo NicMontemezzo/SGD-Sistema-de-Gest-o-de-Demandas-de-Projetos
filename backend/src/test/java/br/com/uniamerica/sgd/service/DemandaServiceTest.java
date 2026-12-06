@@ -2,10 +2,13 @@ package br.com.uniamerica.sgd.service;
 
 import br.com.uniamerica.sgd.dto.DemandaRequest;
 import br.com.uniamerica.sgd.dto.DemandaResponse;
+import br.com.uniamerica.sgd.entity.Curso;
 import br.com.uniamerica.sgd.entity.Demanda;
 import br.com.uniamerica.sgd.entity.Empresa;
+import br.com.uniamerica.sgd.entity.ImpactoDemanda;
 import br.com.uniamerica.sgd.entity.SituacaoDemanda;
 import br.com.uniamerica.sgd.entity.StatusEmpresa;
+import br.com.uniamerica.sgd.entity.TipoInstituicao;
 import br.com.uniamerica.sgd.exception.ConflitoException;
 import br.com.uniamerica.sgd.exception.RecursoNaoEncontradoException;
 import br.com.uniamerica.sgd.exception.RegraNegocioException;
@@ -19,6 +22,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -35,14 +39,23 @@ class DemandaServiceTest {
     private DemandaService demandaService;
 
     private Empresa empresa() {
-        Empresa e = new Empresa();          // ajuste se a Empresa do Integrante 3 não tiver construtor/setters
+        Empresa e = new Empresa();
         e.setId(1L);
         e.setNome("Acme");
         return e;
     }
 
+    /** Pedido com o formulário completo; os testes só variam os campos antigos. */
+    static DemandaRequest novoRequest(String titulo, String descricao, String tecnologias, Long empresaId,
+                                      SituacaoDemanda situacao, Long versao) {
+        return new DemandaRequest(titulo, descricao, tecnologias, empresaId, situacao, versao,
+                TipoInstituicao.EMPRESA_PRIVADA, " Foz do Iguaçu ", "Maria Souza", " Maria@Acme.com ",
+                "(45) 99999-8888", Set.of(Curso.ENGENHARIA_SOFTWARE, Curso.ADMINISTRACAO), 2,
+                "Resultados esperados", ImpactoDemanda.ALTO, "3 meses");
+    }
+
     private DemandaRequest request(Long empresaId, Long versao) {
-        return new DemandaRequest("Sistema de estoque", "Descrição", "Java, Angular",
+        return novoRequest("Sistema de estoque", "Descrição", "Java, Angular",
                 empresaId, null, versao);
     }
 
@@ -80,7 +93,7 @@ class DemandaServiceTest {
         when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
         when(demandaRepository.existsByTituloIgnoreCaseAndEmpresaId(any(), any())).thenReturn(false);
         when(demandaRepository.save(any(Demanda.class))).thenAnswer(inv -> inv.getArgument(0));
-        DemandaRequest req = new DemandaRequest("Sistema de estoque", "Desc", null, 1L,
+        DemandaRequest req = novoRequest("Sistema de estoque", "Desc", null, 1L,
                 SituacaoDemanda.ENCERRADA, null);
 
         DemandaResponse resposta = demandaService.criar(req);
@@ -113,7 +126,7 @@ class DemandaServiceTest {
         when(demandaRepository.findById(10L)).thenReturn(Optional.of(existente));
         when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
         when(demandaRepository.save(any(Demanda.class))).thenAnswer(inv -> inv.getArgument(0));
-        DemandaRequest req = new DemandaRequest("Novo título", "Nova desc", "Spring", 1L,
+        DemandaRequest req = novoRequest("Novo título", "Nova desc", "Spring", 1L,
                 SituacaoDemanda.ENCERRADA, 0L);
 
         DemandaResponse resposta = demandaService.atualizar(10L, req);
@@ -174,14 +187,14 @@ class DemandaServiceTest {
                 () -> demandaService.atualizar(10L, request(99L, 0L)));
     }
 
-    // ---------- situações do fluxo de grupos (EM_ANALISE, RESERVADA, ATRIBUIDA) ----------
+    // ---------- situações do fluxo de grupos ----------
 
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.EnumSource(value = SituacaoDemanda.class,
             names = {"EM_ANALISE", "RESERVADA", "ATRIBUIDA"})
     void naoDeveCriarDemandaComSituacaoDeGrupo(SituacaoDemanda situacao) {
         when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
-        DemandaRequest req = new DemandaRequest("Sistema de estoque", "Desc", null, 1L, situacao, null);
+        DemandaRequest req = novoRequest("Sistema de estoque", "Desc", null, 1L, situacao, null);
 
         RegraNegocioException ex = assertThrows(RegraNegocioException.class, () -> demandaService.criar(req));
         assertEquals(DemandaService.MENSAGEM_SITUACAO_DE_GRUPO, ex.getMessage());
@@ -193,7 +206,7 @@ class DemandaServiceTest {
         Demanda existente = demandaExistente(SituacaoDemanda.RESERVADA);
         when(demandaRepository.findById(10L)).thenReturn(Optional.of(existente));
         when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
-        DemandaRequest req = new DemandaRequest("Novo título", "Nova desc", null, 1L,
+        DemandaRequest req = novoRequest("Novo título", "Nova desc", null, 1L,
                 SituacaoDemanda.DISPONIVEL, 0L);
 
         assertThrows(RegraNegocioException.class, () -> demandaService.atualizar(10L, req));
@@ -206,7 +219,7 @@ class DemandaServiceTest {
         Demanda existente = demandaExistente(SituacaoDemanda.DISPONIVEL);
         when(demandaRepository.findById(10L)).thenReturn(Optional.of(existente));
         when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
-        DemandaRequest req = new DemandaRequest("Novo título", "Nova desc", null, 1L,
+        DemandaRequest req = novoRequest("Novo título", "Nova desc", null, 1L,
                 SituacaoDemanda.ATRIBUIDA, 0L);
 
         assertThrows(RegraNegocioException.class, () -> demandaService.atualizar(10L, req));
@@ -218,7 +231,7 @@ class DemandaServiceTest {
         when(demandaRepository.findById(10L)).thenReturn(Optional.of(existente));
         when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
         when(demandaRepository.save(any(Demanda.class))).thenAnswer(inv -> inv.getArgument(0));
-        DemandaRequest req = new DemandaRequest("Antigo título", "Antiga", null, 1L,
+        DemandaRequest req = novoRequest("Antigo título", "Antiga", null, 1L,
                 SituacaoDemanda.ENCERRADA, 0L);
 
         DemandaResponse resposta = demandaService.atualizar(10L, req);
@@ -231,7 +244,7 @@ class DemandaServiceTest {
         Demanda existente = demandaExistente(SituacaoDemanda.ATRIBUIDA);
         when(demandaRepository.findById(10L)).thenReturn(Optional.of(existente));
         when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
-        DemandaRequest req = new DemandaRequest("Antigo título", "Antiga", null, 1L,
+        DemandaRequest req = novoRequest("Antigo título", "Antiga", null, 1L,
                 SituacaoDemanda.DISPONIVEL, 0L);
 
         assertThrows(RegraNegocioException.class, () -> demandaService.atualizar(10L, req));
@@ -244,7 +257,7 @@ class DemandaServiceTest {
         Demanda existente = demandaExistente(situacao);
         when(demandaRepository.findById(10L)).thenReturn(Optional.of(existente));
         when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
-        DemandaRequest req = new DemandaRequest("Antigo título", "Antiga", null, 1L,
+        DemandaRequest req = novoRequest("Antigo título", "Antiga", null, 1L,
                 SituacaoDemanda.ENCERRADA, 0L);
 
         assertThrows(RegraNegocioException.class, () -> demandaService.atualizar(10L, req));
@@ -257,7 +270,7 @@ class DemandaServiceTest {
         when(demandaRepository.findById(10L)).thenReturn(Optional.of(existente));
         when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
         when(demandaRepository.save(any(Demanda.class))).thenAnswer(inv -> inv.getArgument(0));
-        DemandaRequest req = new DemandaRequest("Novo título", "Nova desc", null, 1L,
+        DemandaRequest req = novoRequest("Novo título", "Nova desc", null, 1L,
                 SituacaoDemanda.EM_ANALISE, 0L);
 
         DemandaResponse resposta = demandaService.atualizar(10L, req);
@@ -266,7 +279,7 @@ class DemandaServiceTest {
         assertEquals(SituacaoDemanda.EM_ANALISE, resposta.situacao());
     }
 
-    // ---------- empresa precisa estar aprovada / a EMPRESA só vê as próprias ----------
+    // ---------- empresa aprovada / filtro da EMPRESA ----------
 
     @Test
     void naoDeveCriarDemandaParaEmpresaNaoAprovada() {
@@ -305,5 +318,85 @@ class DemandaServiceTest {
         when(demandaRepository.findById(10L)).thenReturn(Optional.of(demandaExistente(SituacaoDemanda.DISPONIVEL)));
 
         assertThrows(RecursoNaoEncontradoException.class, () -> demandaService.buscarPorId(10L, 2L));
+    }
+
+    // ---- cadastro pela própria EMPRESA ----
+
+    @Test
+    void empresaCriaDemandaParaElaMesmaIgnorandoEmpresaESituacaoDoCorpo() {
+        when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
+        when(demandaRepository.existsByTituloIgnoreCaseAndEmpresaId("Sistema de estoque", 1L)).thenReturn(false);
+        when(demandaRepository.save(any(Demanda.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        // tenta mandar outra empresa e a demanda já encerrada: vale a do token e DISPONIVEL
+        DemandaResponse resposta = demandaService.criar(
+                novoRequest("Sistema de estoque", "Problema", null, 2L, SituacaoDemanda.ENCERRADA, null), 1L);
+
+        assertEquals(1L, resposta.empresaId());
+        assertEquals("Acme", resposta.empresaNome());
+        assertEquals(SituacaoDemanda.DISPONIVEL, resposta.situacao());
+        assertTrue(resposta.criadaPelaEmpresa());
+        verify(empresaRepository, never()).findById(2L);
+    }
+
+    @Test
+    void empresaNaoAprovadaNaoCriaDemanda() {
+        Empresa pendente = empresa();
+        pendente.setStatus(StatusEmpresa.PENDENTE);
+        when(empresaRepository.findById(1L)).thenReturn(Optional.of(pendente));
+
+        RegraNegocioException ex = assertThrows(RegraNegocioException.class,
+                () -> demandaService.criar(request(null, null), 1L));
+
+        assertEquals(DemandaService.MENSAGEM_EMPRESA_NAO_APROVADA, ex.getMessage());
+        verify(demandaRepository, never()).save(any());
+    }
+
+    @Test
+    void coordenacaoSemEmpresaRecebeErro() {
+        RegraNegocioException ex = assertThrows(RegraNegocioException.class,
+                () -> demandaService.criar(request(null, null)));
+
+        assertEquals(DemandaService.MENSAGEM_EMPRESA_OBRIGATORIA, ex.getMessage());
+        verifyNoInteractions(empresaRepository);
+    }
+
+    @Test
+    void coordenacaoCriaComFormularioCompletoEMarcaQueNaoFoiAEmpresa() {
+        when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
+        when(demandaRepository.save(any(Demanda.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        DemandaResponse r = demandaService.criar(request(1L, null));
+
+        assertFalse(r.criadaPelaEmpresa());
+        assertEquals(TipoInstituicao.EMPRESA_PRIVADA, r.tipoInstituicao());
+        assertEquals("Foz do Iguaçu", r.cidade());
+        assertEquals("Maria Souza", r.responsavelNome());
+        assertEquals("maria@acme.com", r.responsavelEmail());
+        assertEquals("(45) 99999-8888", r.responsavelWhatsapp());
+        // na ordem do enum, não na do Set
+        assertEquals(java.util.List.of(Curso.ADMINISTRACAO, Curso.ENGENHARIA_SOFTWARE), r.cursos());
+        assertEquals(2, r.quantidadeGrupos());
+        assertEquals("Resultados esperados", r.resultadosEsperados());
+        assertEquals(ImpactoDemanda.ALTO, r.impacto());
+        assertEquals("3 meses", r.expectativaPrazo());
+    }
+
+    @Test
+    void edicaoTrocaOsCursosEMantemQuemCriou() {
+        Demanda existente = demandaExistente(SituacaoDemanda.DISPONIVEL);
+        existente.setCriadaPelaEmpresa(true);
+        existente.getCursos().add(Curso.DIREITO);
+        when(demandaRepository.findById(10L)).thenReturn(Optional.of(existente));
+        when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa()));
+        when(demandaRepository.save(any(Demanda.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        DemandaResponse r = demandaService.atualizar(10L, new DemandaRequest("Antigo título", "Antiga", null, 1L,
+                null, 0L, TipoInstituicao.OUTRA, "Cascavel", "João", "joao@x.com", "45999998888", null, 1,
+                "Resultado", ImpactoDemanda.BAIXO, "1 semestre"));
+
+        assertTrue(r.cursos().isEmpty());
+        assertTrue(r.criadaPelaEmpresa());
+        assertEquals(TipoInstituicao.OUTRA, r.tipoInstituicao());
     }
 }

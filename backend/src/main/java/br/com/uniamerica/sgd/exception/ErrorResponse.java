@@ -7,11 +7,7 @@ import org.springframework.http.HttpStatus;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
-/**
- * Formato único de erro da API. Nunca carrega stack trace.
- *
- * @param details campos inválidos nos erros 400 de validação; lista vazia nos demais
- */
+/** Formato único de erro (sem stack trace). */
 public record ErrorResponse(
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss") LocalDateTime timestamp,
         int status,

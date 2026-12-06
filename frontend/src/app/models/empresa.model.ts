@@ -1,4 +1,4 @@
-/** Empresa aprovada, como aparece no formulário e no filtro de demandas. */
+/** Empresa aprovada. */
 export interface Empresa {
   id: number;
   nome: string;
@@ -14,7 +14,7 @@ export const ROTULOS_STATUS_EMPRESA: Record<StatusEmpresa, string> = {
   DESATIVADA: 'Desativada'
 };
 
-/** Cadastro completo, para a coordenação avaliar. */
+/** Cadastro completo (coordenação). */
 export interface EmpresaDetalhe {
   id: number;
   nome: string;

@@ -8,7 +8,7 @@
 @if (carregando) {
   <p class="text-muted">Carregando...</p>
 } @else {
-  <!-- 1. Pedidos novos: a coordenação confere se a demanda condiz com o que o grupo estuda -->
+  <!-- 1. Pedidos novos -->
   <h6 class="text-uppercase text-muted mt-2 mb-2">
     Aguardando análise <span class="badge badge-warning ms-1">{{ aguardandoAdmin.length }}</span>
   </h6>
@@ -36,7 +36,7 @@
     <p class="text-muted mb-4">Nenhum pedido aguardando análise.</p>
   }
 
-  <!-- 2. Aprovados: aguardando o demandante aceitar dentro do prazo -->
+  <!-- 2. Aguardando o demandante -->
   <h6 class="text-uppercase text-muted mt-4 mb-2">
     Aguardando o demandante <span class="badge badge-info ms-1">{{ aguardandoDemandante.length }}</span>
   </h6>

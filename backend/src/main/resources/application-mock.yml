@@ -1,6 +1,4 @@
-# Perfil "mock": usuários fake da API da faculdade (MockFaculdadeGateway).
-# As senhas vêm do .env (MOCK_SENHA_ADMIN / MOCK_SENHA_ALUNO). Sem senha definida, o usuário não loga.
-# Todos os alunos usam a mesma senha (MOCK_SENHA_ALUNO); também aparecem na lista de colegas do grupo.
+# Usuários do mock; senhas do .env (MOCK_SENHA_ADMIN / MOCK_SENHA_ALUNO).
 sgd:
   mock:
     usuarios:

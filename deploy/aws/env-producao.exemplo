@@ -1,19 +1,18 @@
-# Modelo do .env do SERVIDOR (EC2). No servidor ele fica em /home/ubuntu/sgd/.env.
-# Troque tudo o que começa com TROQUE. Este modelo vai para o Git; o .env de verdade, nunca.
+# Modelo do .env do servidor (/home/ubuntu/sgd/.env); troque os TROQUE.
 
 # Banco: PostgreSQL instalado na própria EC2
 DB_URL=jdbc:postgresql://localhost:5432/sgd
 DB_USERNAME=sgd
 DB_PASSWORD=TROQUE-pela-senha-do-banco
 
-# JWT: chave aleatória com pelo menos 32 caracteres (diferente da usada no seu computador)
+# JWT: 32+ caracteres
 JWT_SECRET=TROQUE-por-uma-chave-aleatoria-com-32-caracteres-ou-mais
 JWT_EXPIRATION_MS=3600000
 
-# Usuários fictícios (admin / aluno, ana, bruno...) enquanto a API da faculdade não existe
+# usuários do mock
 SPRING_PROFILES_ACTIVE=mock
 MOCK_SENHA_ADMIN=TROQUE-senha-do-admin
 MOCK_SENHA_ALUNO=TROQUE-senha-dos-alunos
 
-# Endereço do site: http:// + IP público da instância (o Apache já resolve o caso normal; isto é uma segurança a mais)
+# http:// + IP público
 CORS_ALLOWED_ORIGINS=http://TROQUE-IP-PUBLICO

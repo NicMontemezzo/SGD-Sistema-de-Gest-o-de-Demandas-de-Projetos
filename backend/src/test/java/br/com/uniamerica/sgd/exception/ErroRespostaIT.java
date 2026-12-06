@@ -22,10 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Confere, de ponta a ponta, que todo erro da API sai no formato {@link ErrorResponse}
- * com o status certo e sem stack trace.
- */
+/** Todo erro sai como ErrorResponse, sem stack trace. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
@@ -67,12 +64,15 @@ class ErroRespostaIT {
     void corpoInvalido_responde400ComDetalhePorCampo() throws Exception {
         assertFormato(mockMvc.perform(post("/api/demandas")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"titulo\":\"\",\"descricao\":\"Descrição\"}")),
+                        .content("{\"titulo\":\"\",\"descricao\":\"Descrição\",\"tipoInstituicao\":\"OUTRA\","
+                                + "\"cidade\":\"Foz\",\"responsavelNome\":\"Maria\",\"responsavelEmail\":\"invalido\","
+                                + "\"responsavelWhatsapp\":\"45999998888\",\"quantidadeGrupos\":1,"
+                                + "\"resultadosEsperados\":\"Resultado\",\"impacto\":\"BAIXO\",\"expectativaPrazo\":\"3 meses\"}")),
                 400, "Bad Request", GlobalExceptionHandler.MENSAGEM_VALIDACAO, "/api/demandas", false)
                 .andExpect(jsonPath("$.details", containsInAnyOrder(
                         "titulo: O título é obrigatório",
                         "titulo: O título deve ter entre 5 e 120 caracteres",
-                        "empresaId: A empresa é obrigatória")));
+                        "responsavelEmail: E-mail do responsável inválido")));
     }
 
     @Test

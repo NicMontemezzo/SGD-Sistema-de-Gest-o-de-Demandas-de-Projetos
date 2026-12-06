@@ -6,10 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
-/**
- * PostgreSQL em container para os testes de integração (*IT).
- * Uso: {@code @Import(TestcontainersConfiguration.class)} junto de {@code @SpringBootTest}.
- */
+/** PostgreSQL em container para os *IT. */
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
 

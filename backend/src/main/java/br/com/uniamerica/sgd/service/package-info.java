@@ -1,4 +1,2 @@
-/**
- * Regras de negócio e @Transactional (AuthService, EmpresaService, DemandaService).
- */
+/** Regras de negócio. */
 package br.com.uniamerica.sgd.service;

@@ -96,7 +96,7 @@ class AuthServiceTest {
         verify(jwtUtil, never()).gerarToken(any());
     }
 
-    // ---------- login da EMPRESA (cadastrada no próprio SGD) ----------
+    // ---------- login da EMPRESA ----------
 
     private Empresa empresa(StatusEmpresa status) {
         Empresa e = new Empresa();

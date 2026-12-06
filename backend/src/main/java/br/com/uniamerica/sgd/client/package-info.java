@@ -1,4 +1,2 @@
-/**
- * Integração com a API da faculdade (FaculdadeGateway, FaculdadeFeignClient e mock).
- */
+/** Integração com a API da faculdade. */
 package br.com.uniamerica.sgd.client;

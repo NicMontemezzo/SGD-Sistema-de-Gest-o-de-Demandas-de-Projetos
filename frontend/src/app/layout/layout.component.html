@@ -35,7 +35,7 @@
     </ul>
 
     @if (ehAdmin) {
-      <!-- Sino: pedidos dos grupos aguardando a coordenação -->
+      <!-- Sino de pedidos -->
       <div class="position-relative me-3">
         <button type="button" class="btn btn-link text-white p-1 sino" (click)="sinoAberto = !sinoAberto"
                 [attr.aria-label]="pendentes.length + ' solicitação(ões) pendente(s)'">
@@ -66,7 +66,7 @@
     }
 
     @if (nome) {
-      <!-- no celular só o botão Sair: o nome ocupa espaço demais -->
+      <!-- no celular, só o Sair -->
       <span class="navbar-text text-white me-3 d-none d-md-inline">
         <i class="fas fa-user-circle me-1" aria-hidden="true"></i>{{ nome }}
         <span class="badge badge-perfil ms-1">{{ perfil }}</span>
@@ -83,7 +83,7 @@
   <router-outlet />
 </main>
 
-<!-- Avisos de pedidos novos (próprios, sem SweetAlert, para não fechar um diálogo aberto) -->
+<!-- Avisos de pedidos novos (sem SweetAlert) -->
 <div class="area-avisos">
   @for (a of avisos; track a.id) {
     <div class="card shadow-4 mb-2 aviso" role="status">

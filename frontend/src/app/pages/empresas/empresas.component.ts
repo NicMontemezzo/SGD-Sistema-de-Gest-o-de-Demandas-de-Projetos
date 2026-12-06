@@ -6,7 +6,7 @@ import { EmpresaDetalhe, ROTULOS_STATUS_EMPRESA, StatusEmpresa } from '../../mod
 
 type Aba = StatusEmpresa | 'TODAS';
 
-/** Tela do ADMIN: confere e aprova os cadastros das empresas; reprova, desativa ou reativa com motivo. */
+/** ADMIN: avaliação dos cadastros de empresa. */
 @Component({
   selector: 'app-empresas',
   standalone: true,

@@ -6,7 +6,7 @@ export type StatusGrupo =
   | 'RECUSADO_DEMANDANTE'
   | 'EXPIRADO';
 
-/** Enquanto o grupo está num destes status, os alunos dele não escolhem outra demanda. */
+/** Status que prendem os alunos ao grupo. */
 export const STATUS_ATIVOS: StatusGrupo[] = ['AGUARDANDO_ADMIN', 'AGUARDANDO_DEMANDANTE', 'CONFIRMADO'];
 
 export const ROTULOS_STATUS_GRUPO: Record<StatusGrupo, string> = {

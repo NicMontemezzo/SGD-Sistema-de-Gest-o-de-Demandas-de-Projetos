@@ -35,30 +35,47 @@ public class DemandaService {
             "Esta situação é controlada pelo pedido do grupo e não pode ser alterada pelo formulário";
 
     static final String MENSAGEM_EMPRESA_NAO_APROVADA = "A empresa não está aprovada pela coordenação";
+    static final String MENSAGEM_EMPRESA_OBRIGATORIA = "A empresa é obrigatória";
 
     private final DemandaRepository demandaRepository;
     private final EmpresaRepository empresaRepository;
 
+    /** Cadastro pela coordenação (ADMIN): a empresa vem do formulário. */
     @Transactional
     public DemandaResponse criar(DemandaRequest request) {
-        log.info("Criando demanda '{}' para a empresa {}", request.titulo(), request.empresaId());
+        return criar(request, null);
+    }
 
-        Empresa empresa = buscarEmpresa(request.empresaId());
+    /**
+     * Com {@code empresaLogadaId}, é a própria EMPRESA cadastrando: a demanda é sempre dela (o empresaId do
+     * corpo é ignorado), entra DISPONIVEL na lista e fica marcada como criada pela empresa.
+     */
+    @Transactional
+    public DemandaResponse criar(DemandaRequest request, Long empresaLogadaId) {
+        boolean pelaEmpresa = empresaLogadaId != null;
+        Long empresaId = pelaEmpresa ? empresaLogadaId : request.empresaId();
+        log.info("Criando demanda '{}' para a empresa {} (pela empresa: {})", request.titulo(), empresaId, pelaEmpresa);
+
+        Empresa empresa = buscarEmpresa(empresaId);
         exigirEmpresaAprovada(empresa);
 
         // RN-02: título único dentro da mesma empresa
-        if (demandaRepository.existsByTituloIgnoreCaseAndEmpresaId(request.titulo(), request.empresaId())) {
-            log.warn("Título '{}' repetido na empresa {}", request.titulo(), request.empresaId());
+        if (demandaRepository.existsByTituloIgnoreCaseAndEmpresaId(request.titulo(), empresaId)) {
+            log.warn("Título '{}' repetido na empresa {}", request.titulo(), empresaId);
             throw new ConflitoException(MENSAGEM_TITULO_REPETIDO);
         }
 
-        if (request.situacao() != null && request.situacao().controladaPorGrupo()) {
+        // a empresa não escolhe a situação: a demanda dela vai direto para a lista como disponível
+        SituacaoDemanda situacao = pelaEmpresa || request.situacao() == null
+                ? SituacaoDemanda.DISPONIVEL : request.situacao();
+        if (situacao.controladaPorGrupo()) {
             throw new RegraNegocioException(MENSAGEM_SITUACAO_DE_GRUPO);
         }
 
         Demanda demanda = new Demanda();
         preencher(demanda, request, empresa);
-        demanda.setSituacao(request.situacao() != null ? request.situacao() : SituacaoDemanda.DISPONIVEL);
+        demanda.setSituacao(situacao);
+        demanda.setCriadaPelaEmpresa(pelaEmpresa);
 
         Demanda salva = demandaRepository.save(demanda);
         log.info("Demanda {} criada", salva.getId());
@@ -77,7 +94,7 @@ public class DemandaService {
             throw new RegraNegocioException("Demanda encerrada não pode ser editada");
         }
 
-        // RN-04: a edição precisa dizer qual versão leu; versão diferente da atual = outra pessoa salvou antes
+        // RN-04: versão obrigatória e igual à atual
         if (request.versao() == null) {
             throw new RegraNegocioException("A versão da demanda é obrigatória na edição");
         }
@@ -86,20 +103,18 @@ public class DemandaService {
         }
 
         Empresa empresa = buscarEmpresa(request.empresaId());
-        // trocar a demanda de empresa só para uma aprovada; manter a mesma empresa sempre pode
+        // trocar de empresa: só para uma aprovada
         if (!empresa.getId().equals(demanda.getEmpresa().getId())) {
             exigirEmpresaAprovada(empresa);
         }
 
-        // RN-02: o novo título não pode repetir o de outra demanda da mesma empresa
+        // RN-02
         if (demandaRepository.existsByTituloIgnoreCaseAndEmpresaIdAndIdNot(request.titulo(), request.empresaId(), id)) {
             log.warn("Título '{}' repetido na empresa {}", request.titulo(), request.empresaId());
             throw new ConflitoException(MENSAGEM_TITULO_REPETIDO);
         }
 
-        // EM_ANALISE, RESERVADA e ATRIBUIDA só mudam pelo fluxo de grupos (GrupoService).
-        // Exceção: a demanda em andamento (ATRIBUIDA) pode ser ENCERRADA quando o projeto termina;
-        // o grupo continua CONFIRMADO, então os alunos seguem sem poder pegar outra demanda.
+        // situações de grupo não mudam pelo formulário, exceto ATRIBUIDA → ENCERRADA
         boolean mudouSituacao = request.situacao() != null && request.situacao() != demanda.getSituacao();
         boolean encerrandoProjeto = demanda.getSituacao() == SituacaoDemanda.ATRIBUIDA
                 && request.situacao() == SituacaoDemanda.ENCERRADA;
@@ -114,10 +129,7 @@ public class DemandaService {
         }
 
         Demanda salva = demandaRepository.save(demanda);
-        // RN-04: grava agora (e não só no fim da transação) para o @Version já ter sido incrementado
-        // e a resposta devolver a versão nova; sem isso o front recebia a versão antiga e a próxima
-        // edição dava 409 sem ninguém ter mexido. Se outra edição gravou antes, o flush lança
-        // ObjectOptimisticLockingFailureException, que o GlobalExceptionHandler responde com 409.
+        // RN-04: flush para devolver a versão nova (409 se outra edição gravou antes)
         demandaRepository.flush();
         log.info("Demanda {} atualizada para a versão {}", salva.getId(), salva.getVersao());
         return DemandaResponse.from(salva);
@@ -135,7 +147,7 @@ public class DemandaService {
         return buscarPorId(id, null);
     }
 
-    /** Com {@code somenteDaEmpresa}, a demanda de outra empresa responde como inexistente (404). */
+    /** Com somenteDaEmpresa, demanda de outra empresa dá 404. */
     @Transactional(readOnly = true)
     public DemandaResponse buscarPorId(Long id, Long somenteDaEmpresa) {
         log.info("Buscando demanda {}", id);
@@ -154,7 +166,7 @@ public class DemandaService {
         log.info("Demanda {} excluída", id);
     }
 
-    // cada filtro só entra na consulta se foi informado
+    // só os filtros informados
     private Specification<Demanda> filtrar(String titulo, SituacaoDemanda situacao, Long empresaId) {
         return (root, query, cb) -> {
             List<Predicate> predicados = new ArrayList<>();
@@ -172,6 +184,9 @@ public class DemandaService {
     }
 
     private Empresa buscarEmpresa(Long empresaId) {
+        if (empresaId == null) {
+            throw new RegraNegocioException(MENSAGEM_EMPRESA_OBRIGATORIA);
+        }
         return empresaRepository.findById(empresaId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Empresa não encontrada: " + empresaId));
     }
@@ -187,5 +202,24 @@ public class DemandaService {
         demanda.setDescricao(request.descricao());
         demanda.setTecnologias(request.tecnologias());
         demanda.setEmpresa(empresa);
+        demanda.setTipoInstituicao(request.tipoInstituicao());
+        demanda.setCidade(aparar(request.cidade()));
+        demanda.setResponsavelNome(aparar(request.responsavelNome()));
+        demanda.setResponsavelEmail(request.responsavelEmail() == null ? null
+                : request.responsavelEmail().trim().toLowerCase());
+        demanda.setResponsavelWhatsapp(aparar(request.responsavelWhatsapp()));
+        // troca o conteúdo (não a coleção) para o Hibernate só gravar o que mudou
+        demanda.getCursos().clear();
+        if (request.cursos() != null) {
+            demanda.getCursos().addAll(request.cursos());
+        }
+        demanda.setQuantidadeGrupos(request.quantidadeGrupos());
+        demanda.setResultadosEsperados(request.resultadosEsperados());
+        demanda.setImpacto(request.impacto());
+        demanda.setExpectativaPrazo(aparar(request.expectativaPrazo()));
+    }
+
+    private static String aparar(String texto) {
+        return texto == null ? null : texto.trim();
     }
 }

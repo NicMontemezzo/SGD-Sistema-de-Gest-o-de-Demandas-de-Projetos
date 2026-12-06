@@ -10,10 +10,7 @@ export class GrupoService {
   private readonly http = inject(HttpClient);
   private readonly api = `${environment.apiUrl}/grupos`;
 
-  /**
-   * Pedidos aguardando o ADMIN, atualizados pelo layout de tempos em tempos.
-   * As telas do ADMIN escutam para se atualizar sozinhas quando chega um pedido novo.
-   */
+  /** Pedidos aguardando o ADMIN (atualizado pelo layout). */
   readonly pendentes$ = new BehaviorSubject<Grupo[]>([]);
 
   listarAlunos(): Observable<Aluno[]> {
@@ -24,7 +21,7 @@ export class GrupoService {
     return this.http.post<Grupo>(this.api, dados);
   }
 
-  /** Grupo mais recente do aluno logado, ou null se ele ainda não tem (204). */
+  /** Grupo do aluno, ou null (204). */
   meu(silencioso = false): Observable<Grupo | null> {
     return this.http
       .get<Grupo>(`${this.api}/meu`, { observe: 'response', context: this.contexto(silencioso) })
@@ -37,7 +34,7 @@ export class GrupoService {
     return this.http.get<Grupo[]>(this.api, { params, context: this.contexto(silencioso) });
   }
 
-  /** Pedidos pelas demandas da empresa logada (só os já aprovados pela coordenação). */
+  /** Pedidos das demandas da empresa logada. */
   listarDaEmpresa(silencioso = false): Observable<Grupo[]> {
     return this.http.get<Grupo[]>(`${this.api}/empresa`, { context: this.contexto(silencioso) });
   }
@@ -51,12 +48,12 @@ export class GrupoService {
     return this.http.patch<Grupo>(`${this.api}/${id}/confirmar`, {});
   }
 
-  /** Recusa da coordenação (antes de aprovar) ou do demandante (depois de aprovar). */
+  /** Recusa da coordenação ou do demandante. */
   recusar(id: number): Observable<Grupo> {
     return this.http.patch<Grupo>(`${this.api}/${id}/recusar`, {});
   }
 
-  // consultas automáticas (de tempos em tempos) não mostram alerta de erro a cada falha
+  // consultas automáticas sem alerta
   private contexto(silencioso: boolean): HttpContext {
     return new HttpContext().set(SILENCIAR_ERRO, silencioso);
   }
