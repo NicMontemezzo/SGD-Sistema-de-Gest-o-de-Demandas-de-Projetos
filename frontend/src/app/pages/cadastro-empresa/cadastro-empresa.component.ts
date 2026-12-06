@@ -3,6 +3,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Va
 import { Router, RouterLink } from '@angular/router';
 import { EmpresaService } from '../../core/services/empresa.service';
 import { NotificacaoService } from '../../core/services/notificacao.service';
+import { mascararTelefone } from '../../core/utils/telefone';
 
 /** 00.000.000/0000-00 enquanto digita. */
 export function mascararCnpj(valor: string): string {
@@ -14,17 +15,8 @@ export function mascararCnpj(valor: string): string {
     .replace(/(\d{4})(\d)/, '$1-$2');
 }
 
-/** (45) 99999-8888 ou (45) 3333-4444 enquanto digita. */
-export function mascararTelefone(valor: string): string {
-  const d = valor.replace(/\D/g, '').slice(0, 11);
-  if (d.length <= 2) {
-    return d.length ? `(${d}` : '';
-  }
-  const meio = d.length === 11 ? 5 : 4;
-  const numero = d.slice(2);
-  const fim = numero.length > meio ? `${numero.slice(0, meio)}-${numero.slice(meio)}` : numero;
-  return `(${d.slice(0, 2)}) ${fim}`;
-}
+// a máscara de telefone também é usada no WhatsApp do formulário de demanda
+export { mascararTelefone };
 
 /** Mesma conta do @CNPJ do back-end. */
 export function cnpjValido(valor: string): boolean {

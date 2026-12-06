@@ -12,6 +12,7 @@ import { DemandaService } from '../../core/services/demanda.service';
 import { EmpresaService } from '../../core/services/empresa.service';
 import { GrupoService } from '../../core/services/grupo.service';
 import { NotificacaoService } from '../../core/services/notificacao.service';
+import { DemandaDetalheComponent } from '../demanda-detalhe/demanda-detalhe.component';
 import { DemandaFormComponent } from '../demanda-form/demanda-form.component';
 import { GrupoFormComponent } from '../grupo-form/grupo-form.component';
 
@@ -48,7 +49,7 @@ export class DemandaListaComponent implements OnInit, OnDestroy {
   }));
   readonly rotulosGrupo = ROTULOS_STATUS_GRUPO;
 
-  // RN-01: só ADMIN vê os botões (o back-end também barra)
+  // RN-01: só ADMIN edita e exclui; ADMIN e EMPRESA criam (o back-end também barra)
   readonly ehAdmin = this.auth.isAdmin();
   readonly ehAluno = this.auth.perfil() === 'ALUNO';
   // o back-end filtra pelo token
@@ -141,6 +142,10 @@ export class DemandaListaComponent implements OnInit, OnDestroy {
 
   editar(demanda: Demanda): void {
     this.abrirFormulario(demanda);
+  }
+
+  detalhes(demanda: Demanda): void {
+    this.modalService.open(DemandaDetalheComponent, { data: { demanda }, modalClass: 'modal-lg' });
   }
 
   /** O aluno monta o grupo e vira líder. */
