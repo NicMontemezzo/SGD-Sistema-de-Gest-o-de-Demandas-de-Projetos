@@ -4,9 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MdbModalService } from 'mdb-angular-ui-kit/modal';
 import { Subscription, interval, skip } from 'rxjs';
-import { Demanda, Pagina, ROTULOS_SITUACAO, SituacaoDemanda } from '../../models/demanda.model';
+import { Curso, Demanda, Pagina, ROTULOS_CURSO, ROTULOS_SITUACAO, SituacaoDemanda } from '../../models/demanda.model';
 import { Empresa } from '../../models/empresa.model';
 import { Grupo, ROTULOS_STATUS_GRUPO, STATUS_ATIVOS } from '../../models/grupo.model';
+import { AlunoService } from '../../core/services/aluno.service';
 import { AuthService } from '../../core/services/auth.service';
 import { DemandaService } from '../../core/services/demanda.service';
 import { EmpresaService } from '../../core/services/empresa.service';
@@ -40,6 +41,7 @@ export class DemandaListaComponent implements OnInit, OnDestroy {
   private readonly notificacao = inject(NotificacaoService);
   private readonly modalService = inject(MdbModalService);
   private readonly auth = inject(AuthService);
+  private readonly alunoService = inject(AlunoService);
   private readonly assinaturas = new Subscription();
 
   readonly tamanhoPagina = 10;
@@ -59,6 +61,9 @@ export class DemandaListaComponent implements OnInit, OnDestroy {
   pagina: Pagina<Demanda> | null = null;
   carregando = false;
   meuGrupo: Grupo | null = null;
+  /** Aluno: curso cadastrado pela coordenação (undefined = ainda carregando). */
+  meuCurso: Curso | null | undefined = undefined;
+  readonly rotulosCurso = ROTULOS_CURSO;
 
   filtroTitulo = '';
   filtroSituacao: SituacaoDemanda | '' = '';
@@ -74,6 +79,7 @@ export class DemandaListaComponent implements OnInit, OnDestroy {
     this.carregar(0);
 
     if (this.ehAluno) {
+      this.alunoService.meuCurso().subscribe(curso => (this.meuCurso = curso));
       this.carregarMeuGrupo();
       // acompanha o pedido sem recarregar a página
       this.assinaturas.add(interval(INTERVALO_ATUALIZACAO_MS).subscribe(() => this.carregarMeuGrupo(true)));
