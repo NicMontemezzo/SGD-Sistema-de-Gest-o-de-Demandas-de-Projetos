@@ -1,0 +1,124 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h4 class="mb-0 titulo-uni">Painel</h4>
+  <small class="text-muted">Olá, {{ nome }} · atualiza sozinho a cada 10 segundos</small>
+</div>
+
+@if (erro && !painel) {
+  <div class="note note-danger mb-3">
+    Não foi possível carregar o painel.
+    <button type="button" class="btn btn-link btn-sm p-0 ms-1" (click)="recarregar()">Tentar de novo</button>
+  </div>
+}
+
+@if (carregando && !painel) {
+  <p class="text-muted">Carregando...</p>
+}
+
+@if (painel) {
+  @if (ehAluno) {
+    <div class="note note-info mb-3">
+      Veja as demandas <strong>disponíveis</strong> e clique em <strong>Tenho interesse</strong> para montar seu grupo.
+    </div>
+  }
+
+  <!-- Números principais -->
+  <div class="row g-3 mb-3">
+    @for (c of cartoes; track c.titulo) {
+      <div class="col-6 col-md-4 col-xl">
+        <div class="card shadow-sm h-100 cartao" [class.alerta]="c.alerta">
+          <div class="card-body position-relative py-3">
+            <div class="d-flex justify-content-between align-items-start">
+              <span class="cartao-valor">{{ c.valor }}</span>
+              <i class="fas {{ c.icone }} text-muted" aria-hidden="true"></i>
+            </div>
+            <small class="text-muted d-block mt-2">{{ c.titulo }}</small>
+            @if (c.link) {
+              <a [routerLink]="c.link" class="stretched-link" [attr.aria-label]="'Abrir: ' + c.titulo"></a>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="row g-3">
+    <!-- Demandas por situação -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header py-2"><strong>{{ ehEmpresa ? 'Minhas demandas' : 'Demandas' }} por situação</strong></div>
+        <div class="card-body">
+          @if (totalDemandas === 0) {
+            <p class="text-muted mb-0">Nenhuma demanda cadastrada ainda.</p>
+          }
+          @for (b of barrasDemandas; track b.rotulo) {
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1">
+                <span>{{ b.rotulo }}</span>
+                <span class="text-muted">{{ b.valor }} ({{ b.percentual }}%)</span>
+              </div>
+              <div class="progress" style="height: 10px">
+                <div class="progress-bar {{ b.cor }}" role="progressbar" [style.width.%]="b.percentual"
+                     [attr.aria-valuenow]="b.percentual" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Fluxo dos grupos (ADMIN e EMPRESA) -->
+    @if (!ehAluno) {
+      <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+          <div class="card-header py-2"><strong>Andamento dos grupos</strong></div>
+          <div class="card-body">
+            @if (totalGrupos === 0) {
+              <p class="text-muted mb-0">Nenhum grupo pediu demandas ainda.</p>
+            }
+            @for (b of barrasGrupos; track b.rotulo) {
+              <div class="mb-3">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span>{{ b.rotulo }}</span>
+                  <span class="text-muted">{{ b.valor }} ({{ b.percentual }}%)</span>
+                </div>
+                <div class="progress" style="height: 10px">
+                  <div class="progress-bar {{ b.cor }}" role="progressbar" [style.width.%]="b.percentual"
+                       [attr.aria-valuenow]="b.percentual" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Prazos do demandante -->
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header py-2 d-flex justify-content-between align-items-center">
+            <strong>Prazos para o demandante responder</strong>
+            <a [routerLink]="ehAdmin ? '/solicitacoes' : '/pedidos'" class="small">Ver pedidos</a>
+          </div>
+          <ul class="list-group list-group-flush">
+            @for (p of painel.proximosPrazos; track p.grupoId) {
+              <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                  <strong>{{ p.grupoNome }}</strong>
+                  <span class="text-muted small d-block">{{ p.demandaTitulo }} · {{ p.empresaNome }}</span>
+                </div>
+                <div class="text-end">
+                  <span class="badge" [class.badge-danger]="urgente(p.prazoConfirmacao)"
+                        [class.badge-warning]="!urgente(p.prazoConfirmacao)">
+                    {{ restante(p.prazoConfirmacao) === 'vencido' ? 'Prazo vencido' : 'Faltam ' + restante(p.prazoConfirmacao) }}
+                  </span>
+                  <small class="text-muted d-block">até {{ p.prazoConfirmacao | date: 'dd/MM HH:mm' }}</small>
+                </div>
+              </li>
+            } @empty {
+              <li class="list-group-item text-muted small">Nenhum grupo aguardando resposta do demandante.</li>
+            }
+          </ul>
+        </div>
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,52 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0 titulo-uni">Áreas de atuação</h4>
+  <button type="button" class="btn btn-primary" (click)="nova()">
+    <i class="fas fa-plus me-1" aria-hidden="true"></i>Nova área
+  </button>
+</div>
+
+<form class="row g-2 mb-3" (ngSubmit)="$event.preventDefault()">
+  <div class="col-md-6">
+    <input type="text" class="form-control" name="nome" placeholder="Buscar por nome" [(ngModel)]="filtroNome" />
+  </div>
+  <div class="col-md-3">
+    <button type="button" class="btn btn-secondary w-100" (click)="limparFiltro()">Limpar</button>
+  </div>
+</form>
+
+<div class="table-responsive bg-white shadow-sm rounded">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>Nome</th>
+        <th>Descrição</th>
+        <th>Situação</th>
+        <th class="text-end">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let a of visiveis" [class.indisponivel]="!a.ativo">
+        <td>{{ a.nome }}</td>
+        <td>{{ a.descricao || '—' }}</td>
+        <td class="text-nowrap">
+          <span class="badge" [class.badge-success]="a.ativo" [class.badge-secondary]="!a.ativo">
+            {{ a.ativo ? 'Ativa' : 'Desativada' }}
+          </span>
+        </td>
+        <td class="text-end text-nowrap">
+          <button type="button" class="btn btn-sm btn-primary me-2" (click)="editar(a)">Editar</button>
+          <button type="button" class="btn btn-sm btn-danger" (click)="desativar(a)" [disabled]="!a.ativo"
+                  [title]="a.ativo ? 'Desativar' : 'Área já desativada'">
+            Desativar
+          </button>
+        </td>
+      </tr>
+      <tr *ngIf="!carregando && visiveis.length === 0">
+        <td colspan="4" class="text-center text-muted py-4">Nenhuma área de atuação encontrada.</td>
+      </tr>
+      <tr *ngIf="carregando">
+        <td colspan="4" class="text-center text-muted py-4">Carregando...</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

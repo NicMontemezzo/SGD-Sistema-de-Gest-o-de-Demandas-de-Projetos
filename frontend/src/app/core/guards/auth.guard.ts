@@ -12,7 +12,7 @@ export const authGuard: CanActivateFn = () => {
   return router.createUrlTree(['/login']);
 };
 
-/** Guard por perfil: sem login → login; outro perfil → demandas. */
+/** Guard por perfil: sem login → login; outro perfil → painel. */
 export function perfilGuard(perfil: Perfil): CanActivateFn {
   return () => {
     const auth = inject(AuthService);
@@ -21,7 +21,7 @@ export function perfilGuard(perfil: Perfil): CanActivateFn {
       return router.createUrlTree(['/login']);
     }
     if (auth.perfil() !== perfil) {
-      return router.createUrlTree(['/demandas']);
+      return router.createUrlTree(['/painel']);
     }
     return true;
   };

@@ -38,4 +38,23 @@ public interface GrupoRepository extends JpaRepository<Grupo, Long> {
     List<Grupo> findByDemandaEmpresaIdAndStatusInOrderByCriadoEmDesc(Long empresaId, Collection<StatusGrupo> status);
 
     List<Grupo> findByStatusAndPrazoConfirmacaoBefore(StatusGrupo status, Instant agora);
+
+    // painel: quantidade por status (linhas: status, total)
+    @Query("select g.status, count(g) from Grupo g group by g.status")
+    List<Object[]> contarPorStatus();
+
+    @Query("select g.status, count(g) from Grupo g where g.demanda.empresa.id = :empresaId group by g.status")
+    List<Object[]> contarPorStatusDaEmpresa(@Param("empresaId") Long empresaId);
+
+    // painel: os 5 prazos mais próximos de vencer
+    @EntityGraph(attributePaths = {"demanda", "demanda.empresa"})
+    List<Grupo> findTop5ByStatusAndPrazoConfirmacaoNotNullOrderByPrazoConfirmacaoAsc(StatusGrupo status);
+
+    @EntityGraph(attributePaths = {"demanda", "demanda.empresa"})
+    List<Grupo> findTop5ByStatusAndPrazoConfirmacaoNotNullAndDemandaEmpresaIdOrderByPrazoConfirmacaoAsc(
+            StatusGrupo status, Long empresaId);
+
+    // página da demanda: todos os pedidos, do mais recente ao mais antigo
+    @EntityGraph(attributePaths = {"demanda", "demanda.empresa"})
+    List<Grupo> findByDemandaIdOrderByCriadoEmDesc(Long demandaId);
 }

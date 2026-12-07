@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Demanda, DemandaRequest, Pagina, SituacaoDemanda } from '../../models/demanda.model';
+import { DemandaDetalhe } from '../../models/demanda-detalhe.model';
 
 export interface FiltroDemanda {
   titulo?: string;
@@ -31,6 +32,11 @@ export class DemandaService {
 
   buscarPorId(id: number): Observable<Demanda> {
     return this.http.get<Demanda>(`${this.api}/${id}`);
+  }
+
+  /** Página da demanda: grupo responsável, histórico de pedidos e contato (conforme o perfil). */
+  detalhar(id: number): Observable<DemandaDetalhe> {
+    return this.http.get<DemandaDetalhe>(`${this.api}/${id}/detalhe`);
   }
 
   criar(dados: DemandaRequest): Observable<Demanda> {

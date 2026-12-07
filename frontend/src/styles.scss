@@ -154,3 +154,7 @@ a:hover {
 .tela-uni .card {
   border-top: 4px solid var(--uni-verde);
 }
+
+body .swal2-container {
+  z-index: 1300;
+}
