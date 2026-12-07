@@ -2,6 +2,7 @@ package br.com.uniamerica.sgd.service;
 
 import br.com.uniamerica.sgd.dto.DemandaRequest;
 import br.com.uniamerica.sgd.dto.DemandaResponse;
+import br.com.uniamerica.sgd.entity.Curso;
 import br.com.uniamerica.sgd.entity.Demanda;
 import br.com.uniamerica.sgd.entity.Empresa;
 import br.com.uniamerica.sgd.entity.SituacaoDemanda;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 @Slf4j
 @Service
@@ -142,6 +144,22 @@ public class DemandaService {
                 .map(DemandaResponse::from);
     }
 
+    /**
+     * Lista do aluno: só as demandas marcadas com o curso dele. Com {@code curso} null (aluno ainda sem
+     * cadastro na coordenação) não vem nenhuma.
+     */
+    @Transactional(readOnly = true)
+    public Page<DemandaResponse> listarDoCurso(String titulo, SituacaoDemanda situacao, Long empresaId, Curso curso,
+                                               Pageable pageable) {
+        log.info("Listando demandas do curso {} (título='{}', situação={}, empresa={})", curso, titulo, situacao,
+                empresaId);
+        Specification<Demanda> doCurso = (root, query, cb) -> curso == null
+                ? cb.disjunction()
+                : cb.isMember(curso, root.<Set<Curso>>get("cursos"));
+        return demandaRepository.findAll(filtrar(titulo, situacao, empresaId).and(doCurso), pageable)
+                .map(DemandaResponse::from);
+    }
+
     @Transactional(readOnly = true)
     public DemandaResponse buscarPorId(Long id) {
         return buscarPorId(id, null);
@@ -150,9 +168,16 @@ public class DemandaService {
     /** Com somenteDaEmpresa, demanda de outra empresa dá 404. */
     @Transactional(readOnly = true)
     public DemandaResponse buscarPorId(Long id, Long somenteDaEmpresa) {
+        return buscarPorId(id, somenteDaEmpresa, null);
+    }
+
+    /** Com somenteDoCurso (aluno logado), demanda de outro curso dá 404. */
+    @Transactional(readOnly = true)
+    public DemandaResponse buscarPorId(Long id, Long somenteDaEmpresa, Curso somenteDoCurso) {
         log.info("Buscando demanda {}", id);
         Demanda demanda = demandaRepository.findById(id)
                 .filter(d -> somenteDaEmpresa == null || somenteDaEmpresa.equals(d.getEmpresa().getId()))
+                .filter(d -> somenteDoCurso == null || d.getCursos().contains(somenteDoCurso))
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Demanda não encontrada: " + id));
         return DemandaResponse.from(demanda);
     }

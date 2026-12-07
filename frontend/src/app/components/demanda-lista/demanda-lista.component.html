@@ -7,6 +7,18 @@
   </button>
 </div>
 
+<!-- Aluno: curso (define quais demandas aparecem) -->
+<ng-container *ngIf="ehAluno && meuCurso !== undefined">
+  <div class="note note-warning mb-3" *ngIf="meuCurso === null">
+    Seu curso ainda não foi cadastrado pela coordenação, por isso nenhuma demanda aparece.
+    Procure a coordenação do seu curso.
+  </div>
+  <p class="text-muted small mb-2" *ngIf="meuCurso">
+    <i class="fas fa-graduation-cap me-1" aria-hidden="true"></i>
+    Mostrando as demandas de <strong>{{ rotulosCurso[meuCurso] }}</strong>.
+  </p>
+</ng-container>
+
 <!-- Aluno: pedido do grupo -->
 <ng-container *ngIf="ehAluno">
   <div class="card shadow-sm mb-3" *ngIf="meuGrupo as g; else semGrupo"
