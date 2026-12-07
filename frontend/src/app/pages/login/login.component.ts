@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MdbFormsModule } from 'mdb-angular-ui-kit/forms';
 import { AuthService } from '../../core/services/auth.service';
 
-const ROTA_PADRAO = '/demandas';
+const ROTA_PADRAO = '/painel';
 
 @Component({
   selector: 'app-login',

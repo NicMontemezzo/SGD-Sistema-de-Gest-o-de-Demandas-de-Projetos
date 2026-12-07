@@ -7,6 +7,10 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
 
 public interface DemandaRepository extends JpaRepository<Demanda, Long>, JpaSpecificationExecutor<Demanda> {
 
@@ -20,4 +24,11 @@ public interface DemandaRepository extends JpaRepository<Demanda, Long>, JpaSpec
     @Override
     @EntityGraph(attributePaths = "empresa")
     Page<Demanda> findAll(Specification<Demanda> spec, Pageable pageable);
+
+    // painel: quantidade por situação (linhas: situação, total)
+    @Query("select d.situacao, count(d) from Demanda d group by d.situacao")
+    List<Object[]> contarPorSituacao();
+
+    @Query("select d.situacao, count(d) from Demanda d where d.empresa.id = :empresaId group by d.situacao")
+    List<Object[]> contarPorSituacaoDaEmpresa(@Param("empresaId") Long empresaId);
 }

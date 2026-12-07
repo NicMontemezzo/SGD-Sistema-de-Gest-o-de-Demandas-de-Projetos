@@ -24,8 +24,19 @@ export const routes: Routes = [
     canActivate: [authGuard],
     canActivateChild: [authGuard],
     children: [
-      { path: '', redirectTo: 'demandas', pathMatch: 'full' },
+      { path: '', redirectTo: 'painel', pathMatch: 'full' },
+      {
+        path: 'painel',
+        title: 'SGD | Painel',
+        loadComponent: () => import('./pages/painel/painel.component').then((m) => m.PainelComponent)
+      },
       { path: 'demandas', title: 'SGD | Demandas', component: DemandaListaComponent },
+      {
+        path: 'demandas/:id',
+        title: 'SGD | Demanda',
+        loadComponent: () =>
+          import('./pages/demanda-detalhe/demanda-detalhe.component').then((m) => m.DemandaDetalheComponent)
+      },
       {
         // só ADMIN
         path: 'solicitacoes',

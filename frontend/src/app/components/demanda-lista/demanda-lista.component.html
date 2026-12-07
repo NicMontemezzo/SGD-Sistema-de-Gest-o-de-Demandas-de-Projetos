@@ -101,7 +101,7 @@
     </thead>
     <tbody>
       <tr *ngFor="let d of pagina?.content" [class.indisponivel]="d.situacao !== 'DISPONIVEL'">
-        <td>{{ d.titulo }}</td>
+        <td><a [routerLink]="['/demandas', d.id]" class="fw-bold">{{ d.titulo }}</a></td>
         <td>
           {{ d.empresaNome }}
           <small class="d-block text-muted">
