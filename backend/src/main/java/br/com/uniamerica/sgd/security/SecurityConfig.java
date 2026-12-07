@@ -47,6 +47,8 @@ public class SecurityConfig {
                         // página de erro do Spring (senão vira 401)
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+                        // a empresa aprovada também cadastra demandas (só para ela mesma)
+                        .requestMatchers(HttpMethod.POST, "/api/demandas").hasAnyRole("ADMIN", "EMPRESA")
                         .requestMatchers(HttpMethod.POST, "/api/demandas/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/demandas/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/demandas/**").hasRole("ADMIN")

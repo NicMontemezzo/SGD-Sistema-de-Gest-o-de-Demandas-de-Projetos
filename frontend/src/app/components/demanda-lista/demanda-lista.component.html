@@ -1,10 +1,23 @@
 <!-- O layout já envolve a página num .container com espaçamento -->
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h4 class="mb-0 titulo-uni">{{ ehEmpresa ? 'Minhas demandas' : 'Demandas' }}</h4>
-  <button type="button" class="btn btn-primary" *ngIf="ehAdmin" (click)="novo()">
+  <!-- a coordenação e as empresas (aprovadas: só elas entram) cadastram demandas -->
+  <button type="button" class="btn btn-primary" *ngIf="ehAdmin || ehEmpresa" (click)="novo()">
     <i class="fas fa-plus me-1" aria-hidden="true"></i>Nova demanda
   </button>
 </div>
+
+<!-- Aluno: curso (define quais demandas aparecem) -->
+<ng-container *ngIf="ehAluno && meuCurso !== undefined">
+  <div class="note note-warning mb-3" *ngIf="meuCurso === null">
+    Seu curso ainda não foi cadastrado pela coordenação, por isso nenhuma demanda aparece.
+    Procure a coordenação do seu curso.
+  </div>
+  <p class="text-muted small mb-2" *ngIf="meuCurso">
+    <i class="fas fa-graduation-cap me-1" aria-hidden="true"></i>
+    Mostrando as demandas de <strong>{{ rotulosCurso[meuCurso] }}</strong>.
+  </p>
+</ng-container>
 
 <!-- Aluno: pedido do grupo -->
 <ng-container *ngIf="ehAluno">
@@ -47,7 +60,8 @@
 
 <!-- Empresa: só as próprias demandas -->
 <div class="note note-info mb-3" *ngIf="ehEmpresa">
-  Estas são as demandas da sua empresa. Quando a coordenação aprovar um grupo de alunos para uma delas,
+  Estas são as demandas da sua empresa. Use <strong>Nova demanda</strong> para cadastrar outra: ela entra na lista
+  de demandas na hora. Quando a coordenação aprovar um grupo de alunos para uma delas,
   ele aparece em <a routerLink="/pedidos">Pedidos dos grupos</a> para você aceitar ou recusar.
 </div>
 
@@ -80,7 +94,7 @@
       <tr>
         <th>Título</th>
         <th>Empresa</th>
-        <th>Tecnologias</th>
+        <th>Cidade</th>
         <th>Situação</th>
         <th class="text-end">Ações</th>
       </tr>
@@ -88,8 +102,13 @@
     <tbody>
       <tr *ngFor="let d of pagina?.content" [class.indisponivel]="d.situacao !== 'DISPONIVEL'">
         <td>{{ d.titulo }}</td>
-        <td>{{ d.empresaNome }}</td>
-        <td>{{ d.tecnologias || '—' }}</td>
+        <td>
+          {{ d.empresaNome }}
+          <small class="d-block text-muted">
+            {{ d.criadaPelaEmpresa ? 'Cadastrada pela empresa' : 'Cadastrada pela coordenação' }}
+          </small>
+        </td>
+        <td>{{ d.cidade || '—' }}</td>
         <td class="text-nowrap">
           <!-- verde só a disponível -->
           <span class="badge"
@@ -100,6 +119,10 @@
           <span class="badge badge-primary ms-1" *ngIf="ehDoMeuGrupo(d)">Seu grupo</span>
         </td>
         <td class="text-end text-nowrap">
+          <button type="button" class="btn btn-sm btn-outline-primary me-2" (click)="detalhes(d)"
+                  title="Ver todos os dados da demanda">
+            Detalhes
+          </button>
           <ng-container *ngIf="ehAdmin">
             <!-- RN-03: demanda encerrada não pode ser editada -->
             <button type="button" class="btn btn-sm btn-primary me-2" (click)="editar(d)"

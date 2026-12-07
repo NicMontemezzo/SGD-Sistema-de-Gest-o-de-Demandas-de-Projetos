@@ -1,11 +1,15 @@
 package br.com.uniamerica.sgd.controller;
 
+import br.com.uniamerica.sgd.DemandaTestData;
 import br.com.uniamerica.sgd.TestcontainersConfiguration;
+import br.com.uniamerica.sgd.entity.Aluno;
+import br.com.uniamerica.sgd.entity.Curso;
 import br.com.uniamerica.sgd.entity.Demanda;
 import br.com.uniamerica.sgd.entity.Empresa;
 import br.com.uniamerica.sgd.entity.Grupo;
 import br.com.uniamerica.sgd.entity.SituacaoDemanda;
 import br.com.uniamerica.sgd.entity.StatusGrupo;
+import br.com.uniamerica.sgd.repository.AlunoRepository;
 import br.com.uniamerica.sgd.repository.DemandaRepository;
 import br.com.uniamerica.sgd.repository.EmpresaRepository;
 import br.com.uniamerica.sgd.repository.GrupoRepository;
@@ -48,12 +52,15 @@ class GrupoControllerIT {
     private static final RequestPostProcessor ANA = user("ana").roles("ALUNO");
     private static final RequestPostProcessor CARLA = user("carla").roles("ALUNO");
     private static final RequestPostProcessor ADMIN = user("admin").roles("ADMIN");
+    // o líder só pede demandas do curso dele
+    private static final Curso CURSO = Curso.ENGENHARIA_SOFTWARE;
 
     @Autowired private MockMvc mockMvc;
     @Autowired private ObjectMapper objectMapper;
     @Autowired private GrupoRepository grupoRepository;
     @Autowired private DemandaRepository demandaRepository;
     @Autowired private EmpresaRepository empresaRepository;
+    @Autowired private AlunoRepository alunoRepository;
     @Autowired private GrupoService grupoService;
 
     private Demanda demanda;
@@ -63,6 +70,15 @@ class GrupoControllerIT {
         grupoRepository.deleteAll();
         demandaRepository.deleteAll();
         empresaRepository.deleteAll();
+        alunoRepository.deleteAll();
+        for (String login : List.of("aluno", "ana", "carla")) {
+            Aluno a = new Aluno();
+            a.setLogin(login);
+            a.setNome(login);
+            a.setCurso(CURSO);
+            a.setCriadoEm(Instant.now());
+            alunoRepository.save(a);
+        }
         Empresa empresa = new Empresa();
         empresa.setNome("Acme");
         empresa.setCnpj("12345678000195");
@@ -71,6 +87,7 @@ class GrupoControllerIT {
         Demanda d = new Demanda();
         d.setTitulo("Sistema de estoque");
         d.setDescricao("Descrição");
+        d.getCursos().add(CURSO);
         d.setEmpresa(empresa);
         demanda = demandaRepository.save(d);
     }
@@ -131,6 +148,7 @@ class GrupoControllerIT {
         Demanda outra = new Demanda();
         outra.setTitulo("Outra demanda");
         outra.setDescricao("Descrição");
+        outra.getCursos().add(CURSO);
         outra.setEmpresa(demanda.getEmpresa());
         outra = demandaRepository.save(outra);
 
@@ -213,9 +231,9 @@ class GrupoControllerIT {
         mockMvc.perform(patch("/api/grupos/" + id + "/confirmar").with(ADMIN)).andExpect(status().isOk());
 
         Demanda atual = demandaRepository.findById(demanda.getId()).orElseThrow();
-        String body = objectMapper.writeValueAsString(Map.of(
+        String body = objectMapper.writeValueAsString(DemandaTestData.formularioCompleto(Map.of(
                 "titulo", atual.getTitulo(), "descricao", atual.getDescricao(),
-                "empresaId", atual.getEmpresa().getId(), "situacao", "ENCERRADA", "versao", atual.getVersao()));
+                "empresaId", atual.getEmpresa().getId(), "situacao", "ENCERRADA", "versao", atual.getVersao())));
         mockMvc.perform(put("/api/demandas/" + demanda.getId()).with(ADMIN)
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk())
@@ -227,6 +245,7 @@ class GrupoControllerIT {
         Demanda outra = new Demanda();
         outra.setTitulo("Outra demanda");
         outra.setDescricao("Descrição");
+        outra.getCursos().add(CURSO);
         outra.setEmpresa(atual.getEmpresa());
         outra = demandaRepository.save(outra);
         pedir(ANA, outra.getId(), List.of("carla")).andExpect(status().isConflict());

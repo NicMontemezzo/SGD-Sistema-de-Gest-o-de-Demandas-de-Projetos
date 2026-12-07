@@ -1,0 +1,46 @@
+<div class="modal-header">
+  <h5 class="modal-title">{{ editando ? 'Editar aluno' : 'Novo aluno' }}</h5>
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="cancelar()"></button>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="salvar()">
+  <div class="modal-body">
+    <div class="mb-3">
+      <label class="form-label" for="login">Aluno <span class="text-danger">*</span></label>
+      @if (editando) {
+        <input id="login" class="form-control" formControlName="login" />
+        <div class="form-text">{{ aluno?.nome }} — para trocar de aluno, exclua e cadastre de novo.</div>
+      } @else {
+        <select id="login" class="form-select" formControlName="login" [class.is-invalid]="invalido('login')">
+          <option value="" disabled>{{ carregando ? 'Carregando...' : 'Selecione...' }}</option>
+          @for (a of alunosFaculdade; track a.login) {
+            <option [value]="a.login" [disabled]="a.cadastrado">
+              {{ a.nome }} ({{ a.login }}){{ a.cadastrado ? ' — já cadastrado' : '' }}
+            </option>
+          }
+        </select>
+        <div class="invalid-feedback">Selecione o aluno.</div>
+        <div class="form-text">Os alunos vêm da API da faculdade.</div>
+      }
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="curso">Curso <span class="text-danger">*</span></label>
+      <select id="curso" class="form-select" formControlName="curso" [class.is-invalid]="invalido('curso')">
+        <option [ngValue]="null" disabled>Selecione...</option>
+        @for (c of cursos; track c) {
+          <option [ngValue]="c">{{ rotulosCurso[c] }}</option>
+        }
+      </select>
+      <div class="invalid-feedback">Selecione o curso.</div>
+      <div class="form-text">O aluno só vê as demandas marcadas com este curso.</div>
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="cancelar()">Cancelar</button>
+    <button type="submit" class="btn btn-primary" [disabled]="salvando">
+      {{ salvando ? 'Salvando...' : 'Salvar' }}
+    </button>
+  </div>
+</form>

@@ -42,6 +42,13 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/empresas/empresas.component').then((m) => m.EmpresasComponent)
       },
       {
+        // só ADMIN
+        path: 'alunos',
+        title: 'SGD | Alunos',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./pages/alunos/alunos.component').then((m) => m.AlunosComponent)
+      },
+      {
         // só EMPRESA
         path: 'pedidos',
         title: 'SGD | Pedidos dos grupos',

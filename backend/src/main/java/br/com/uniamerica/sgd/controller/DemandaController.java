@@ -2,7 +2,10 @@ package br.com.uniamerica.sgd.controller;
 
 import br.com.uniamerica.sgd.dto.DemandaRequest;
 import br.com.uniamerica.sgd.dto.DemandaResponse;
+import br.com.uniamerica.sgd.entity.Curso;
 import br.com.uniamerica.sgd.entity.SituacaoDemanda;
+import br.com.uniamerica.sgd.exception.RecursoNaoEncontradoException;
+import br.com.uniamerica.sgd.service.AlunoService;
 import br.com.uniamerica.sgd.service.DemandaService;
 import br.com.uniamerica.sgd.service.EmpresaService;
 import jakarta.validation.Valid;
@@ -24,8 +27,9 @@ public class DemandaController {
 
     private final DemandaService demandaService;
     private final EmpresaService empresaService;
+    private final AlunoService alunoService;
 
-    /** EMPRESA: o filtro de empresa vem do token. */
+    /** EMPRESA: o filtro de empresa vem do token. ALUNO: só as demandas do curso dele. */
     @GetMapping
     public ResponseEntity<Page<DemandaResponse>> listar(
             @RequestParam(required = false) String titulo,
@@ -35,12 +39,24 @@ public class DemandaController {
             Authentication auth) {
         Long daEmpresaLogada = empresaService.idSeForEmpresa(auth);
         Long filtroEmpresa = daEmpresaLogada != null ? daEmpresaLogada : empresaId;
-        return ResponseEntity.ok(demandaService.listar(titulo, situacao, filtroEmpresa, pageable));
+        if (!alunoService.ehAluno(auth)) {
+            return ResponseEntity.ok(demandaService.listar(titulo, situacao, filtroEmpresa, pageable));
+        }
+        // aluno sem curso cadastrado pela coordenação não vê nenhuma demanda
+        Curso curso = alunoService.cursoDoAluno(auth.getName()).orElse(null);
+        return ResponseEntity.ok(demandaService.listarDoCurso(titulo, situacao, filtroEmpresa, curso, pageable));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<DemandaResponse> buscarPorId(@PathVariable Long id, Authentication auth) {
-        return ResponseEntity.ok(demandaService.buscarPorId(id, empresaService.idSeForEmpresa(auth)));
+        Long daEmpresa = empresaService.idSeForEmpresa(auth);
+        if (!alunoService.ehAluno(auth)) {
+            return ResponseEntity.ok(demandaService.buscarPorId(id, daEmpresa));
+        }
+        // demanda de outro curso (ou aluno sem curso) dá 404
+        Curso curso = alunoService.cursoDoAluno(auth.getName())
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Demanda não encontrada: " + id));
+        return ResponseEntity.ok(demandaService.buscarPorId(id, daEmpresa, curso));
     }
 
     @DeleteMapping("/{id}")
@@ -50,10 +66,14 @@ public class DemandaController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * A coordenação cadastra para qualquer empresa aprovada; a EMPRESA cadastra só para ela mesma
+     * (a empresa vem do token e precisa estar aprovada).
+     */
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<DemandaResponse> criar(@Valid @RequestBody DemandaRequest request) {
-        DemandaResponse criada = demandaService.criar(request);
+    @PreAuthorize("hasAnyRole('ADMIN', 'EMPRESA')")
+    public ResponseEntity<DemandaResponse> criar(@Valid @RequestBody DemandaRequest request, Authentication auth) {
+        DemandaResponse criada = demandaService.criar(request, empresaService.idSeForEmpresa(auth));
         return ResponseEntity.created(URI.create("/api/demandas/" + criada.id())).body(criada);
     }
 
